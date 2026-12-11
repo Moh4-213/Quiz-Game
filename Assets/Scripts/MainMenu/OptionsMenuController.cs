@@ -13,28 +13,28 @@ namespace DoorQuiz.UI
     public sealed class OptionsMenuController : MonoBehaviour
     {
         // --- PlayerPrefs keys (public so teammates can read them directly) ---
-        public const string MasterVolumeKey  = "DoorQuiz.MasterVolume";
-        public const string MusicVolumeKey   = "DoorQuiz.MusicVolume";
-        public const string SfxVolumeKey     = "DoorQuiz.SfxVolume";
-        public const string SensitivityKey   = "DoorQuiz.MouseSensitivity";
-        public const string InvertYKey       = "DoorQuiz.InvertMouseY";
-        public const string FullscreenKey    = "DoorQuiz.Fullscreen";
-        public const string ResWidthKey      = "DoorQuiz.ResolutionWidth";
-        public const string ResHeightKey     = "DoorQuiz.ResolutionHeight";
-
+        public const string MasterVolumeKey = "DoorQuiz.MasterVolume";
+        public const string MusicVolumeKey = "DoorQuiz.MusicVolume";
+        public const string SfxVolumeKey = "DoorQuiz.SfxVolume";
+        public const string SensitivityKey = "DoorQuiz.MouseSensitivity";
+        public const string InvertYKey = "DoorQuiz.InvertMouseY";
+        public const string FullscreenKey = "DoorQuiz.Fullscreen";
+        public const string ResWidthKey = "DoorQuiz.ResolutionWidth";
+        public const string ResHeightKey = "DoorQuiz.ResolutionHeight";
+        public GameObject options;
         // --- Static events for integration ---
         public static event Action<float> MasterVolumeChanged;
         public static event Action<float> MusicVolumeChanged;
         public static event Action<float> SfxVolumeChanged;
         public static event Action<float> SensitivityChanged;
-        public static event Action<bool>  InvertYChanged;
+        public static event Action<bool> InvertYChanged;
 
         // --- Static read-only properties ---
-        public static float MasterVolume    => PlayerPrefs.GetFloat(MasterVolumeKey, 0.8f);
-        public static float MusicVolume     => PlayerPrefs.GetFloat(MusicVolumeKey, 0.6f);
-        public static float SfxVolume       => PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
-        public static float MouseSensitivity=> PlayerPrefs.GetFloat(SensitivityKey, 0.45f);
-        public static bool  InvertMouseY    => PlayerPrefs.GetInt(InvertYKey, 0) == 1;
+        public static float MasterVolume => PlayerPrefs.GetFloat(MasterVolumeKey, 0.8f);
+        public static float MusicVolume => PlayerPrefs.GetFloat(MusicVolumeKey, 0.6f);
+        public static float SfxVolume => PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
+        public static float MouseSensitivity => PlayerPrefs.GetFloat(SensitivityKey, 0.45f);
+        public static bool InvertMouseY => PlayerPrefs.GetInt(InvertYKey, 0) == 1;
 
         // --- Serialized fields (wired by the builder) ---
         [Header("Audio")]
@@ -49,10 +49,12 @@ namespace DoorQuiz.UI
         [SerializeField] private UnityEngine.UI.Slider mouseSensitivitySlider;
         [SerializeField] private UnityEngine.UI.Toggle invertYToggle;
         [SerializeField] private TMP_Text mouseSensitivityValue;
+        [SerializeField] private TMP_Text invertYStatusLabel;
 
         [Header("Display")]
         [SerializeField] private UnityEngine.UI.Toggle fullscreenToggle;
         [SerializeField] private TMP_Dropdown resolutionDropdown;
+        [SerializeField] private TMP_Text fullscreenStatusLabel;
 
         [Header("Navigation")]
         [SerializeField] private MainMenuController menuController;
@@ -65,9 +67,24 @@ namespace DoorQuiz.UI
             PopulateResolutions();
             LoadSettings();
             RegisterListeners();
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
         }
 
-        private void OnDestroy() => UnregisterListeners();
+        private void OnDestroy()
+        {
+            UnregisterListeners();
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged(string _) => RefreshStatusLabels();
+
+        private void RefreshStatusLabels()
+        {
+            if (invertYStatusLabel != null && invertYToggle != null)
+                invertYStatusLabel.text = LocalizationManager.Get(invertYToggle.isOn ? "status.enabled" : "status.disabled");
+            if (fullscreenStatusLabel != null && fullscreenToggle != null)
+                fullscreenStatusLabel.text = LocalizationManager.Get(fullscreenToggle.isOn ? "status.enabled" : "status.disabled");
+        }
 
         // ----- Listeners -----
         private void RegisterListeners()
@@ -126,6 +143,7 @@ namespace DoorQuiz.UI
         {
             PlayerPrefs.SetInt(InvertYKey, v ? 1 : 0);
             PlayerPrefs.Save();
+            RefreshStatusLabels();
             InvertYChanged?.Invoke(v);
         }
 
@@ -134,6 +152,7 @@ namespace DoorQuiz.UI
             Screen.fullScreenMode = v ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             PlayerPrefs.SetInt(FullscreenKey, v ? 1 : 0);
             PlayerPrefs.Save();
+            RefreshStatusLabels();
         }
 
         private void OnResolution(int idx)
@@ -149,6 +168,9 @@ namespace DoorQuiz.UI
         public void OnBackButton()
         {
             if (menuController != null) menuController.ShowMainMenu();
+            options.SetActive(false);
+
+
         }
 
         // ----- Load / Populate -----
@@ -161,6 +183,7 @@ namespace DoorQuiz.UI
             mouseSensitivitySlider.SetValueWithoutNotify(MouseSensitivity);
             invertYToggle.SetIsOnWithoutNotify(InvertMouseY);
             fullscreenToggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1);
+            RefreshStatusLabels();
 
             AudioListener.volume = masterVolumeSlider.value;
             Pct(masterVolumeValue, masterVolumeSlider.value);

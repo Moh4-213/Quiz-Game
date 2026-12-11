@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Door Quiz – États des boutons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.b{position:relative;display:block;box-sizing:border-box;width:520px;height:80px;border:2px solid #55638F;background:#232C49;color:#F4F1E8;font:400 40px/1 'Lilita One',sans-serif;letter-spacing:2px;text-align:left;padding:0 70px 0 56px;border-radius:44px 44px 6px 6px;cursor:pointer;transition:all .18s ease}
+.b::after{content:'';position:absolute;right:32px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#F2B84B}
+.b:hover,.b.h{background:#2C3659;border-color:#F2B84B;transform:translateY(-2px)}
+.b:hover::after,.b.h::after{background:#FFD98A}
+.b:active,.b.a{background:#1B2340;border-color:#FFD98A;transform:translateY(2px)}
+.p{height:104px;font-size:54px;background:#F2B84B;border-color:#FFD98A;color:#141B2D;border-radius:52px 52px 6px 6px;box-shadow:0 6px 0 #8A5A00}
+.p::after{background:#8A5A00;width:14px;height:14px}
+.p:hover,.p.h{background:#FFD98A;border-color:#FFD98A;box-shadow:0 8px 0 #8A5A00,0 0 40px rgba(242,184,75,.3)}
+.p:hover::after,.p.h::after{background:#8A5A00}
+.p:active,.p.a{background:#E0A63F;border-color:#F2B84B;box-shadow:0 2px 0 #8A5A00;transform:translateY(4px)}
+.p:active::after,.p.a::after{background:#5E3C00}
+.b:focus-visible{outline:3px solid #FFD98A;outline-offset:4px}
+</style>
+</helmet>
+<div style="width:1920px;height:860px;box-sizing:border-box;padding:70px 150px;background:#141B2D;font-family:'Quicksand',sans-serif;display:flex;flex-direction:column;gap:46px">
+<h2 style="margin:0;font:400 64px/1 'Lilita One',sans-serif;letter-spacing:2px;color:#F4F1E8">États des boutons</h2>
+<div><p style="margin:0 0 20px;font-weight:700;font-size:22px;letter-spacing:3px;color:#F2B84B">NORMAL</p><div style="display:flex;gap:60px;align-items:center"><button type="button" class="b p ">JOUER</button><button type="button" class="b ">OPTIONS</button><button type="button" class="b ">QUITTER</button></div></div>
+<div><p style="margin:0 0 20px;font-weight:700;font-size:22px;letter-spacing:3px;color:#F2B84B">HOVER · SURVOL</p><div style="display:flex;gap:60px;align-items:center"><button type="button" class="b p h">JOUER</button><button type="button" class="b h">OPTIONS</button><button type="button" class="b h">QUITTER</button></div></div>
+<div><p style="margin:0 0 20px;font-weight:700;font-size:22px;letter-spacing:3px;color:#F2B84B">PRESSED · CLIC</p><div style="display:flex;gap:60px;align-items:center"><button type="button" class="b p a">JOUER</button><button type="button" class="b a">OPTIONS</button><button type="button" class="b a">QUITTER</button></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

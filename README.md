@@ -1,230 +1,184 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="Door Quiz banner showing three mysterious doors, with the central door highlighted in amber" width="100%">
+<img src="docs/assets/banner.svg" alt="Door Quiz banner showing three arched doors, with the central door highlighted in gold" width="100%">
 
 # DOOR QUIZ
 
 ### **Three Doors. One Answer. Your Knowledge Is the Key.**
 
-**A first-person 3D quiz experience where every question becomes a choice.**
+**A first-person 3D quiz experience where every question becomes a physical choice.**
 
-![Unity 6](https://img.shields.io/badge/Unity-6-202A45?style=for-the-badge&logo=unity&logoColor=F0F0F3)
-![C Sharp](https://img.shields.io/badge/C%23-Game%20Development-525F9B?style=for-the-badge&logo=csharp&logoColor=F0F0F3)
-![Platform](https://img.shields.io/badge/Platform-PC%20%7C%20Windows-202A45?style=for-the-badge&logo=windows&logoColor=F0F0F3)
-![Status](https://img.shields.io/badge/Status-In%20Development-F8B735?style=for-the-badge&labelColor=11182D)
+![Unity 6](https://img.shields.io/badge/Unity-6%20(6000.6.11f1)-141B2D?style=for-the-badge&logo=unity&logoColor=F4F1E8)
+![C Sharp](https://img.shields.io/badge/C%23-Scripting-232C49?style=for-the-badge&logo=csharp&logoColor=FFD98A)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20PC-55638F?style=for-the-badge&logo=windows&logoColor=F4F1E8)
+![Status](https://img.shields.io/badge/Status-UI%20Ready%20%C2%B7%20Gameplay%20In%20Integration-F2B84B?style=for-the-badge&labelColor=141B2D)
 
-[The Game](#-the-game) · [How to Play](#-how-to-play) · [Interface](#-interface-preview) · [Technology](#-technology) · [Getting Started](#-getting-started) · [Team](#-the-team)
+[The Concept](#-the-concept) · [Features & Status](#-features--status) · [Screenshots](#-screenshots) · [Tech Stack](#-tech-stack) · [Project Structure](#-project-structure) · [Getting Started](#-getting-started) · [Team](#-the-team)
 
 </div>
 
----
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
-## 🗝️ The Game
+## 🗝️ The Concept
 
-**Door Quiz** is a 3D first-person quiz game developed with **Unity 6 and C#** as a university team project.
+**Door Quiz** is a 3D first-person quiz game built with **Unity 6 and C#** as a collaborative university project.
 
-Enter a mysterious environment. A question appears before you. Three doors stand between you and the next step — each one represents a possible answer.
-
-There is no ordinary quiz interface where you simply click an option. You make your decision by moving through the world and choosing a door. A correct answer lets you advance; a wrong choice comes with a penalty.
+You enter a mysterious architectural hall. A question appears before you, and **three arched doors** stand ahead — each door represents a possible answer. Instead of clicking a traditional multiple-choice box, you walk through the space and open the door you trust.
 
 > **Think before you open. Your knowledge is the key.**
 
 <div align="center">
 
-|      Genre       | Perspective  |   Game mode   | Target platform |
-| :--------------: | :----------: | :-----------: | :-------------: |
-| 3D Quiz / Puzzle | First person | Single player |  PC / Windows   |
+| Genre | Perspective | Mode | Target Platform |
+| :---: | :---: | :---: | :---: |
+| 3D Quiz / Puzzle | First Person | Single Player | PC / Windows |
+
+| 🟡 Correct Door | 🔵 Wrong Door |
+| :---: | :---: |
+| **Advance to the next stage** | **Receive a penalty** |
 
 </div>
 
-## 🚪 How to Play
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
-The core idea is easy to understand:
+## ✨ Features & Status
 
-1. **Explore** the environment and approach the question area.
-2. **Read** the question displayed in the game world.
-3. **Decide** which answer you believe is correct.
-4. **Choose a door** and discover the consequence.
+This table reflects the **actual implementation state** in the repository:
 
-<div align="center">
+| Area | Status | Notes |
+| :--- | :---: | :--- |
+| **Main Menu UI** | ✅ Completed | 4-button layout (`PLAY`, `CONTINUE`, `OPTIONS`, `QUIT`), hover/press animations, Inspector `UnityEvent` hooks |
+| **Options Menu UI** | ✅ Completed | Audio (`Master`, `Music`, `SFX`), Gameplay (`Mouse Sensitivity`, `Invert Y`), Display (`Fullscreen`, `Resolution`, `EN \| FR` language switcher), `PlayerPrefs` persistence |
+| **Pause Menu UI** | ✅ Completed | Prefab with Escape / Start input, blurred captured backdrop, `REPRENDRE` / `RECOMMENCER` / `OPTIONS` / `QUITTER` + confirmation modals |
+| **3D World & Quiz Loop** | 🔧 In Integration | Handled by the gameplay team; ready to connect via [`ForYasser.md`](ForYasser.md) |
+| **Save & Progression System** | 🔧 In Integration | `MainMenuController.SetContinueInteractable(bool)` and `OnContinueClicked` exposed for team wiring |
 
-| 🟡 Correct answer |    🔵 Wrong answer    |
-| :---------------: | :-------------------: |
-| **Move forward**  | **Receive a penalty** |
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
-</div>
+## 🎨 Visual Identity & Screenshots
 
-The three-door mechanic turns each question into a physical decision and gives the quiz its own visual identity.
+The UI is built around a restrained, atmospheric palette:
+`#141B2D` Dark Navy · `#232C49` Secondary Navy · `#55638F` Blue Border · `#F2B84B` Primary Gold · `#FFD98A` Light Gold · `#F4F1E8` Off-White.
 
-## ✨ Key Features
+<table>
+  <tr>
+    <td align="center" width="50%" bgcolor="#141B2D">
+      <img src="docs/screenshots/main_menu.png" alt="Door Quiz Main Menu in Unity Game View" width="100%"><br>
+      <sub><b>Main Menu</b> — Left-aligned navigation beside the three arched doors (<code>Assets/MainMenu.unity</code>)</sub>
+    </td>
+    <td align="center" width="50%" bgcolor="#141B2D">
+      <img src="docs/screenshots/options_menu.png" alt="Door Quiz Options Menu in Unity Game View" width="100%"><br>
+      <sub><b>Options Menu</b> — Audio, Gameplay & Display arched panels with animated toggles & sliders</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" bgcolor="#141B2D">
+      <img src="docs/screenshots/pause_menu.png" alt="Door Quiz Pause Menu over blurred 3D test scene" width="100%"><br>
+      <sub><b>Pause Menu</b> — Arched overlay over blurred in-game capture (<code>Assets/UI/PauseMenu/PauseMenu.prefab</code>)</sub>
+    </td>
+    <td align="center" width="50%" bgcolor="#232C49">
+      <br><br>
+      <h3>🚪 Gameplay Previews Coming Soon</h3>
+      <p><i>In-world 3D quiz rooms, door interactions, and scoring screens will be added once gameplay integration lands.</i></p>
+      <br><br>
+    </td>
+  </tr>
+</table>
 
-The following points describe the project's concept and intended experience. They should not all be interpreted as completed or fully integrated features yet.
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
-- **First-person exploration** — experience the environment from the player's perspective.
-- **Three-door answer mechanic** — choose a physical doorway instead of selecting an answer from a conventional list.
-- **In-world questions** — questions are presented as part of the environment.
-- **Choice-based outcomes** — correct and incorrect answers have different consequences.
-- **Mystery-inspired atmosphere** — a dark visual direction built around dramatic spaces, architectural shapes, and lighting.
-- **Dedicated menu interface** — a main menu and an options screen designed around the game's visual identity.
+## 🧰 Tech Stack
 
-## 🎨 Interface Preview
+Verified directly from `Packages/manifest.json` and `ProjectSettings/ProjectVersion.txt`:
 
-The interface uses a dark navy foundation, amber highlights, muted blue panels, and bold typography. The door motif connects the menu design to the central gameplay mechanic.
+| Technology | Version / Role |
+| :--- | :--- |
+| **Unity Editor** | `6000.6.11f1` (Unity 6) |
+| **Language** | C# |
+| **Render Pipeline** | Universal Render Pipeline (`com.unity.render-pipelines.universal` `17.6.0`) |
+| **Input** | Unity Input System (`com.unity.inputsystem` `1.20.1`) |
+| **UI & Typography** | Unity UI (`com.unity.ugui` `2.6.0`) + TextMeshPro (`Lilita One` & `Quicksand`) |
+| **Level & Navigation** | ProBuilder (`6.1.4`), AI Navigation (`2.0.16`) & `NavMeshComponents` |
 
-### Main Menu
-
-<div align="center">
-  <img src="docs/assets/main-menu-preview.png" alt="Door Quiz main menu preview: title, three doors, and Jouer, Options and Quitter buttons" width="100%">
-  <sub>Main menu interface concept · 1920 × 1080</sub>
-</div>
-
-The main menu presents the game's identity immediately: the title and navigation sit beside three doors, with the central amber door acting as the visual focal point.
-
-### Options Menu
-
-<div align="center">
-  <img src="docs/assets/options-menu-preview.png" alt="Door Quiz options menu preview with Audio, Jeu and Affichage settings panels" width="100%">
-  <sub>Options interface concept · 2048 × 1152</sub>
-</div>
-
-The options interface groups settings into three clear sections:
-
-| Section       | Settings represented in the design |
-| ------------- | ---------------------------------- |
-| **Audio**     | Main volume, music, sound effects  |
-| **Jeu**       | Mouse sensitivity, invert Y axis   |
-| **Affichage** | Fullscreen mode, resolution        |
-
-_These images are interface previews. They illustrate the visual direction and layout; they should not be mistaken for proof that every displayed control is already connected to a working game system._
-
-## 🧭 Visual Identity
-
-The project's visual language is built around contrast: a deep, atmospheric background, readable off-white text, and amber accents that guide attention.
-
-| Role                 | Colour       | Hex       |
-| -------------------- | ------------ | --------- |
-| Primary background   | Dark Navy    | `#11182D` |
-| Secondary background | Deep Navy    | `#202A45` |
-| Main accent          | Golden Amber | `#F8B735` |
-| Secondary accent     | Muted Blue   | `#525F9B` |
-| Text / contrast      | Off-white    | `#F0F0F3` |
-
-## 🧰 Technology
-
-| Technology  | Role                                 |
-| ----------- | ------------------------------------ |
-| **Unity 6** | Game engine and editor               |
-| **C#**      | Game and interface scripting         |
-| **Git**     | Version control                      |
-| **GitHub**  | Repository hosting and collaboration |
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
 ## 📁 Project Structure
 
-The repository uses the standard Unity project layout. The documentation visuals are kept separately from the game assets.
-
 ```text
 Quiz-Game/
-├── Assets/                  # Unity scenes, scripts, prefabs and game assets
-├── Packages/                # Unity packages and dependencies
-├── ProjectSettings/         # Unity project configuration
+├── Assets/
+│   ├── MainMenu.unity                    # Standalone Main Menu & Options scene
+│   ├── NavMeshComponents/                # Navigation mesh components for level geometry
+│   ├── Rendering/                        # URP pipeline & post-processing assets
+│   ├── Scripts/
+│   │   ├── MainMenu/                     # MainMenuController, OptionsMenuController, animations & Editor builder
+│   │   └── PauseMenu/                    # PauseMenuController & Editor builder
+│   ├── TextMesh Pro/                     # TMP shaders & resources
+│   └── UI/
+│       ├── Fonts/                        # LilitaOne-Regular & Quicksand-Regular SDF font assets
+│       ├── PauseMenu/                    # PauseMenu.prefab & Test/PauseMenuTest.unity
+│       ├── References/                   # Visual design references & HTML specs
+│       └── Sprites/                      # Anti-aliased 9-sliced UI sprites
+├── Packages/                             # Unity package manifest & lockfile
+├── ProjectSettings/                      # Unity 6 project settings
 ├── docs/
-│   └── assets/
-│       ├── banner.svg
-│       ├── door-quiz-logo.svg
-│       ├── main-menu-preview.png
-│       └── options-menu-preview.png
-├── README.md
-└── .gitignore
+│   ├── assets/                           # Banner, SVG dividers & concept previews
+│   └── screenshots/                      # Verified Unity Game View screenshots
+├── ForYasser.md                          # French integration checklist for the team lead
+└── README.md
 ```
 
-Unity-generated folders such as `Library/`, `Temp/`, `Obj/` and `Logs/` are local working data and should not be committed.
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
 ## 🚀 Getting Started
 
 ### Requirements
-
 - **Unity Hub**
-- **Unity 6** — use the exact editor version recorded in `ProjectSettings/ProjectVersion.txt`.
-- **Git** — needed to clone the repository.
+- **Unity `6000.6.11f1`** (exact version recorded in `ProjectSettings/ProjectVersion.txt`)
+- **Git**
 
-### Open the project
-
+### Open & Run
 1. Clone the repository:
-
    ```bash
    git clone https://github.com/Moh4-213/Quiz-Game.git
    ```
+2. Open **Unity Hub** → **Add → Add project from disk** and select the project folder.
+3. Launch with **Unity `6000.6.11f1`** and wait for asset import to finish.
+4. Open **`Assets/MainMenu.unity`** (or **`Assets/UI/PauseMenu/Test/PauseMenuTest.unity`** to test the pause overlay) and press **Play**.
 
-2. Open **Unity Hub**.
-3. Select **Add → Add project from disk**.
-4. Select the cloned `Quiz-Game` folder.
-5. Open it with the Unity editor version specified in `ProjectSettings/ProjectVersion.txt`.
-6. Wait for Unity to import the project, then open the appropriate scene and press **Play**.
+> **Team Lead Integration Guide:** See [`ForYasser.md`](ForYasser.md) for exact scene build settings, `UnityEvent` hooks, `OptionsMenuController` properties, and `PauseMenuController` usage.
 
-> The exact startup scene and control mapping should be documented once confirmed in the Unity project.
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
-## 🗺️ Development Roadmap
+## 🗺️ Roadmap
 
-This roadmap distinguishes project planning from implementation. It is intentionally cautious: planned systems are not presented as finished features.
+| Milestone | Status |
+| :--- | :---: |
+| Project concept & visual direction | ✅ Done |
+| Main Menu & Options UI (`Assets/MainMenu.unity`) | ✅ Done |
+| Pause Menu prefab & test scene (`PauseMenu.prefab`) | ✅ Done |
+| 3D rooms, questions & door answer validation | 🔧 In Progress |
+| Save/progression wiring (`Continue` & `Play` hooks) | 🗺️ Next |
+| End-to-end playtesting & Windows build | 🗺️ Planned |
 
-| Area                                   | Status                              |
-| -------------------------------------- | ----------------------------------- |
-| Game concept and project specification | ✅ Defined                          |
-| PBS, WBS and OBS planning              | ✅ Prepared                         |
-| Main menu interface design             | ✅ Design preview available         |
-| Options interface design               | ✅ Design preview available         |
-| 3D environment and level assembly      | 🔧 Team development                 |
-| Questions and answers content          | 🔧 Team development                 |
-| Answer validation and gameplay flow    | 🗺️ Planned / integration to confirm |
-| Score and end-game flow                | 🗺️ Planned / integration to confirm |
-| Final integration and testing          | 🗺️ Planned                          |
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
 ## 👥 The Team
 
-Door Quiz is a collaborative university project. The responsibilities below follow the team's project planning.
-
-| Team member                  | Responsibility                     |
-| ---------------------------- | ---------------------------------- |
-| **Tahir Yasser** — Team Lead | Coordination and 3D world assembly |
-| **Rahim Tounsi**             | Resource research and asset search |
-| **Amine Talbine**            | Questions and answers research     |
-| **Zeboudj Axel**             | Script programming                 |
-| **Yata Mohamed Amine**       | Main menu interface                |
-| **Amir Yaya**                | Pause menu interface               |
+| Member | Role |
+| :--- | :--- |
+| **Yasser** | Team Lead — coordination & 3D world assembly |
+| **Amir** | Pause menu interface |
+| **Amine** | Questions & answers research |
+| **Aksel** | Script programming |
+| **Abderahim** | Resource research & asset search |
+| **Mohamed** | Main menu & options interface |
 
 ## 🤝 Contributing
 
-The repository uses a branch-based workflow to keep changes organised.
-
-1. Create a focused branch:
-
-   ```bash
-   git switch -c feature/your-change
-   ```
-
-2. Make and test your changes in Unity.
-3. Stage and commit:
-
-   ```bash
-   git add .
-   git commit -m "feat: describe your change"
-   ```
-
-4. Push your branch:
-
-   ```bash
-   git push -u origin feature/your-change
-   ```
-
-5. Open a Pull Request targeting `main`, and describe what changed.
-
-### Unity collaboration notes
-
-- Keep each asset's `.meta` file alongside the asset.
-- Do not commit generated folders such as `Library/`, `Temp/`, `Obj/` or `Logs/`.
-- Avoid editing the same scene or prefab simultaneously when possible.
-- Pull the latest changes before starting work.
-- Test your changes in Unity before proposing a merge.
+1. Create a feature branch: `git switch -c feature/your-change`
+2. Test your changes inside Unity `6000.6.11f1` and keep `.meta` files alongside every asset.
+3. Commit cleanly and open a Pull Request targeting `main`.
 
 ---
 
@@ -232,8 +186,6 @@ The repository uses a branch-based workflow to keep changes organised.
 
 ### **Three doors. One answer. Will you choose wisely?**
 
-_Built with curiosity, teamwork, and a passion for interactive experiences._
-
-**DOOR QUIZ · University Project · In Development**
+*Built with curiosity, creativity, and a passion for interactive experiences.*
 
 </div>

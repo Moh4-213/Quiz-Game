@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -25,10 +24,6 @@ namespace DoorQuiz.UI
         public UnityEvent OnContinueClicked;
         public UnityEvent OnQuitClicked;
 
-        [Header("Transition")]
-        [SerializeField] private float transitionDuration = 0.25f;
-
-        private Coroutine transitionCoroutine;
 
         private void Awake()
         {
@@ -54,43 +49,14 @@ namespace DoorQuiz.UI
 
         public void ShowOptions()
         {
-            if (transitionCoroutine != null) StopCoroutine(transitionCoroutine);
-            transitionCoroutine = StartCoroutine(CrossFade(mainMenuGroup, optionsGroup));
+            SetGroup(optionsGroup, true);
+            SetGroup(mainMenuGroup, false);
         }
 
         private void ShowMainMenu(bool instant)
         {
-            if (instant)
-            {
-                SetGroup(mainMenuGroup, true);
-                SetGroup(optionsGroup, false);
-                return;
-            }
-
-            if (transitionCoroutine != null) StopCoroutine(transitionCoroutine);
-            transitionCoroutine = StartCoroutine(CrossFade(optionsGroup, mainMenuGroup));
-        }
-
-        private IEnumerator CrossFade(CanvasGroup from, CanvasGroup to)
-        {
-            float elapsed = 0f;
-            SetGroupInteractable(from, false);
-            SetGroupInteractable(to, false);
-            to.gameObject.SetActive(true);
-            to.alpha = 0f;
-
-            while (elapsed < transitionDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / transitionDuration);
-                from.alpha = 1f - t;
-                to.alpha = t;
-                yield return null;
-            }
-
-            SetGroup(from, false);
-            SetGroup(to, true);
-            transitionCoroutine = null;
+            SetGroup(mainMenuGroup, true);
+            SetGroup(optionsGroup, false);
         }
 
         private static void SetGroup(CanvasGroup group, bool visible)
@@ -100,13 +66,6 @@ namespace DoorQuiz.UI
             group.interactable = visible;
             group.blocksRaycasts = visible;
             group.gameObject.SetActive(visible);
-        }
-
-        private static void SetGroupInteractable(CanvasGroup group, bool interactable)
-        {
-            if (group == null) return;
-            group.interactable = interactable;
-            group.blocksRaycasts = interactable;
         }
 
         private void QuitGame()
