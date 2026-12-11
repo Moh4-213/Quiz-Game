@@ -48,7 +48,7 @@ This table reflects the **actual implementation state** in the repository:
 | Area | Status | Notes |
 | :--- | :---: | :--- |
 | **Main Menu UI** | ✅ Completed | 4-button layout (`PLAY`, `CONTINUE`, `OPTIONS`, `QUIT`), hover/press animations, Inspector `UnityEvent` hooks |
-| **Options Menu UI** | ✅ Completed | Audio (`Master`, `Music`, `SFX`), Gameplay (`Mouse Sensitivity`, `Invert Y`), Display (`Fullscreen`, `Resolution`), `PlayerPrefs` persistence |
+| **Options Menu UI** | ✅ Completed | Audio (`Master`, `Music`, `SFX`), Gameplay (`Mouse Sensitivity`, `Invert Y`), Display (`Fullscreen`, `Resolution`, `EN \| FR` language switcher), `PlayerPrefs` persistence |
 | **Pause Menu UI** | ✅ Completed | Prefab with Escape / Start input, blurred captured backdrop, `REPRENDRE` / `RECOMMENCER` / `OPTIONS` / `QUITTER` + confirmation modals |
 | **3D World & Quiz Loop** | 🔧 In Integration | Handled by the gameplay team; ready to connect via [`ForYasser.md`](ForYasser.md) |
 | **Save & Progression System** | 🔧 In Integration | `MainMenuController.SetContinueInteractable(bool)` and `OnContinueClicked` exposed for team wiring |

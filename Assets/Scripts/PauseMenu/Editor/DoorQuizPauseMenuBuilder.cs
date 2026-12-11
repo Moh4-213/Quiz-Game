@@ -172,10 +172,10 @@ namespace DoorQuiz.Editor
 
             // 4 boutons
             float btnW = 480f, btnH = 72f, startY = 66f, stepY = 88f;
-            resumeBtn  = MakeButton("ResumeButton",  card, "REPRENDRE",   V(0f, startY),             V(btnW, btnH), true);
-            restartBtn = MakeButton("RestartButton", card, "RECOMMENCER", V(0f, startY - stepY),     V(btnW, btnH), false);
-            optBtn     = MakeButton("OptionsButton", card, "OPTIONS",     V(0f, startY - stepY * 2), V(btnW, btnH), false);
-            quitBtn    = MakeButton("QuitButton",    card, "QUITTER",     V(0f, startY - stepY * 3), V(btnW, btnH), false);
+            resumeBtn  = MakeButton("ResumeButton",  card, "REPRENDRE",   V(0f, startY),             V(btnW, btnH), true,  "pause.resume");
+            restartBtn = MakeButton("RestartButton", card, "RECOMMENCER", V(0f, startY - stepY),     V(btnW, btnH), false, "pause.restart");
+            optBtn     = MakeButton("OptionsButton", card, "OPTIONS",     V(0f, startY - stepY * 2), V(btnW, btnH), false, "pause.options");
+            quitBtn    = MakeButton("QuitButton",    card, "QUITTER",     V(0f, startY - stepY * 3), V(btnW, btnH), false, "pause.quit");
 
             // Indice ESC en bas
             var hintRow = new GameObject("EscHint", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -195,6 +195,7 @@ namespace DoorQuiz.Editor
             var hintTxt = Txt("HintText", hintRow, "Reprendre la partie", quicksand, 18f, new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.75f), TextAlignmentOptions.Left);
             hintTxt.fontStyle = FontStyles.Bold;
             Rect(hintTxt.rectTransform, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0f, 0.5f), V(-52f, 0f), V(220f, 30f));
+            Localize(hintTxt, "pause.hint");
 
             return cg;
         }
@@ -226,19 +227,20 @@ namespace DoorQuiz.Editor
             Stretch(cardOutline, 0f);
 
             float pW = 373f, pH = 580f, spacing = 413f;
-            var audioPanel   = MakeArchedPanel("AudioPanel",    card, "AUDIO",     V(-spacing, 0f), V(pW, pH), false);
-            var gamePanel    = MakeArchedPanel("GameplayPanel", card, "JEU",       V(0f, 0f),       V(pW, pH), true);
-            var displayPanel = MakeArchedPanel("DisplayPanel",  card, "AFFICHAGE", V(spacing, 0f),  V(pW, pH), false);
+            var audioPanel   = MakeArchedPanel("AudioPanel",    card, "AUDIO",     V(-spacing, 0f), V(pW, pH), false, "options.audio");
+            var gamePanel    = MakeArchedPanel("GameplayPanel", card, "JEU",       V(0f, 0f),       V(pW, pH), true,  "options.gameplay");
+            var displayPanel = MakeArchedPanel("DisplayPanel",  card, "AFFICHAGE", V(spacing, 0f),  V(pW, pH), false, "options.display");
 
-            var masterSlider = MakeSlider("MasterVolume", audioPanel, "Volume principal", 0.8f, V(0f, 88f), null, out TMP_Text masterVal);
-            var musicSlider  = MakeSlider("MusicVolume",  audioPanel, "Musique",          0.6f, V(0f, -18f), null, out TMP_Text musicVal);
-            var sfxSlider    = MakeSlider("SfxVolume",    audioPanel, "Effets sonores",   1.0f, V(0f, -124f), null, out TMP_Text sfxVal);
+            var masterSlider = MakeSlider("MasterVolume", audioPanel, "Volume principal", 0.8f, V(0f, 88f), null, out TMP_Text masterVal, "options.master");
+            var musicSlider  = MakeSlider("MusicVolume",  audioPanel, "Musique",          0.6f, V(0f, -18f), null, out TMP_Text musicVal,  "options.music");
+            var sfxSlider    = MakeSlider("SfxVolume",    audioPanel, "Effets sonores",   1.0f, V(0f, -124f), null, out TMP_Text sfxVal,    "options.sfx");
 
-            var sensSlider   = MakeSlider("Sensitivity",  gamePanel, "Sensibilité de la souris", 0.45f, V(0f, 88f), "Vitesse du curseur en jeu", out TMP_Text sensVal);
-            var invertToggle = MakeToggle("InvertY",      gamePanel, "Inverser l'axe Y",         false, V(0f, -38f), out TMP_Text invertStatus);
+            var sensSlider   = MakeSlider("Sensitivity",  gamePanel, "Sensibilité de la souris", 0.45f, V(0f, 88f), "Vitesse du curseur en jeu", out TMP_Text sensVal, "options.sensitivity", "options.sensitivity.sub");
+            var invertToggle = MakeToggle("InvertY",      gamePanel, "Inverser l'axe Y",         false, V(0f, -38f), out TMP_Text invertStatus, "options.inverty");
 
-            var fsToggle = MakeToggle("Fullscreen", displayPanel, "Plein écran", true, V(0f, 88f), out TMP_Text fsStatus);
-            var resDd    = MakeDropdown("Resolution", displayPanel, "Résolution", V(0f, -38f));
+            var fsToggle = MakeToggle("Fullscreen", displayPanel, "Plein écran", true, V(0f, 96f), out TMP_Text fsStatus, "options.fullscreen");
+            var resDd    = MakeDropdown("Resolution", displayPanel, "Résolution", V(0f, -12f), "options.resolution");
+            MakeLanguageSelector(displayPanel, V(0f, -126f));
 
             var optCtrl = layer.gameObject.AddComponent<OptionsMenuController>();
             Ref(optCtrl, "masterVolumeSlider",     masterSlider);
@@ -255,7 +257,7 @@ namespace DoorQuiz.Editor
             Ref(optCtrl, "resolutionDropdown",     resDd);
             Ref(optCtrl, "fullscreenStatusLabel",  fsStatus);
 
-            backBtn = MakeButton("BackButton", layer, "RETOUR", V(-460f, -396f), V(360f, 72f), false);
+            backBtn = MakeButton("BackButton", layer, "RETOUR", V(-460f, -396f), V(360f, 72f), false, "options.back");
 
             layer.gameObject.SetActive(false);
             return cg;
@@ -293,8 +295,8 @@ namespace DoorQuiz.Editor
             bodyText.textWrappingMode = TextWrappingModes.Normal;
             Rect(bodyText.rectTransform, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), V(0f, -8f), V(520f, 92f));
 
-            cancelBtn = MakeButton("CancelButton",  card, "ANNULER",   V(-142f, -138f), V(260f, 68f), false);
-            okBtn     = MakeButton("ConfirmButton", card, "CONFIRMER", V(142f, -138f),  V(260f, 68f), true);
+            cancelBtn = MakeButton("CancelButton",  card, "ANNULER",   V(-142f, -138f), V(260f, 68f), false, "confirm.cancel");
+            okBtn     = MakeButton("ConfirmButton", card, "CONFIRMER", V(142f, -138f),  V(260f, 68f), true,  "confirm.confirm");
 
             modal.gameObject.SetActive(false);
             return cg;
@@ -373,7 +375,7 @@ namespace DoorQuiz.Editor
             return door;
         }
 
-        static RectTransform MakeArchedPanel(string name, RectTransform parent, string heading, Vector2 pos, Vector2 size, bool goldBorder)
+        static RectTransform MakeArchedPanel(string name, RectTransform parent, string heading, Vector2 pos, Vector2 size, bool goldBorder, string locKey = null)
         {
             float ppu = 256f / Mathf.Max(1f, size.x);
             var panel = Img(name, parent, new Color(BgNavy.r, BgNavy.g, BgNavy.b, 0.86f), spArchPanelFill, Image.Type.Sliced, true);
@@ -386,11 +388,12 @@ namespace DoorQuiz.Editor
 
             var hd = Txt("Heading", panel, heading, lilita, 34f, Gold, TextAlignmentOptions.Center);
             Rect(hd.rectTransform, V(0.5f, 1f), V(0.5f, 1f), V(0.5f, 1f), V(0f, -104f), V(300f, 44f));
+            if (!string.IsNullOrEmpty(locKey)) Localize(hd, locKey);
 
             return panel;
         }
 
-        static Button MakeButton(string name, RectTransform parent, string label, Vector2 pos, Vector2 size, bool isPrimary)
+        static Button MakeButton(string name, RectTransform parent, string label, Vector2 pos, Vector2 size, bool isPrimary, string locKey = null)
         {
             Color borderCol = isPrimary ? LightGold : BlueBorder;
             Color faceCol   = isPrimary ? Gold      : DkBlue;
@@ -424,6 +427,7 @@ namespace DoorQuiz.Editor
 
             var txt = Txt("Label", face, label, lilita, fontSize, textCol, TextAlignmentOptions.Left);
             Rect(txt.rectTransform, V(0f, 0f), V(1f, 1f), V(0.5f, 0.5f), V(-10f, 0f), V(-88f, 0f));
+            if (!string.IsNullOrEmpty(locKey)) Localize(txt, locKey);
 
             var dot = Img("Dot", face, isPrimary ? DarkGold : Gold, spCircle);
             Rect(dot, V(1f, 0.5f), V(1f, 0.5f), V(1f, 0.5f), V(-32f, 0f), V(12f, 12f));
@@ -432,7 +436,7 @@ namespace DoorQuiz.Editor
         }
 
         static Slider MakeSlider(string name, RectTransform parent, string label, float defaultVal,
-            Vector2 pos, string subLabel, out TMP_Text valueLabel)
+            Vector2 pos, string subLabel, out TMP_Text valueLabel, string locKey = null, string subLocKey = null)
         {
             var row = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
@@ -441,6 +445,7 @@ namespace DoorQuiz.Editor
             var lbl = Txt("Label", row, label, quicksand, 18f, OffWhite, TextAlignmentOptions.Left);
             lbl.fontStyle = FontStyles.Bold;
             Rect(lbl.rectTransform, V(0f, 1f), V(1f, 1f), V(0f, 1f), V(0f, -2f), V(-68f, 24f));
+            if (!string.IsNullOrEmpty(locKey)) Localize(lbl, locKey);
 
             valueLabel = Txt("Value", row, $"{Mathf.RoundToInt(defaultVal * 100)}%", lilita, 22f, Gold, TextAlignmentOptions.Right);
             Rect(valueLabel.rectTransform, V(1f, 1f), V(1f, 1f), V(1f, 1f), V(0f, -2f), V(68f, 26f));
@@ -481,13 +486,14 @@ namespace DoorQuiz.Editor
             {
                 var sub = Txt("SubLabel", row, subLabel, quicksand, 14f, new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.65f), TextAlignmentOptions.Left);
                 Rect(sub.rectTransform, V(0f, 0f), V(1f, 0f), V(0f, 0f), V(0f, -6f), V(0f, 20f));
+                if (!string.IsNullOrEmpty(subLocKey)) Localize(sub, subLocKey);
             }
 
             return slider;
         }
 
         static Toggle MakeToggle(string name, RectTransform parent, string label, bool defaultOn,
-            Vector2 pos, out TMP_Text statusLabel)
+            Vector2 pos, out TMP_Text statusLabel, string locKey = null)
         {
             var row = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
@@ -496,6 +502,7 @@ namespace DoorQuiz.Editor
             var lbl = Txt("Label", row, label, quicksand, 18f, OffWhite, TextAlignmentOptions.Left);
             lbl.fontStyle = FontStyles.Bold;
             Rect(lbl.rectTransform, V(0f, 1f), V(1f, 1f), V(0f, 1f), V(0f, -4f), V(-90f, 24f));
+            if (!string.IsNullOrEmpty(locKey)) Localize(lbl, locKey);
 
             statusLabel = Txt("Status", row, defaultOn ? "Activé" : "Désactivé", quicksand, 14f,
                 new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.65f), TextAlignmentOptions.Left);
@@ -528,7 +535,7 @@ namespace DoorQuiz.Editor
             return toggle;
         }
 
-        static TMP_Dropdown MakeDropdown(string name, RectTransform parent, string label, Vector2 pos)
+        static TMP_Dropdown MakeDropdown(string name, RectTransform parent, string label, Vector2 pos, string locKey = null)
         {
             var row = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
@@ -537,6 +544,7 @@ namespace DoorQuiz.Editor
             var lbl = Txt("Label", row, label, quicksand, 18f, OffWhite, TextAlignmentOptions.Left);
             lbl.fontStyle = FontStyles.Bold;
             Rect(lbl.rectTransform, V(0f, 1f), V(1f, 1f), V(0f, 1f), V(0f, -2f), V(0f, 24f));
+            if (!string.IsNullOrEmpty(locKey)) Localize(lbl, locKey);
 
             var ddBg = Img("Dropdown", row, DkBlue, spRectFill, Image.Type.Sliced, true);
             Rect(ddBg, V(0f, 0f), V(1f, 0f), V(0.5f, 0f), V(0f, 4f), V(0f, 48f));
@@ -589,6 +597,55 @@ namespace DoorQuiz.Editor
             ddBg.gameObject.AddComponent<UIAnimationController>();
             template.gameObject.SetActive(false);
             return dd;
+        }
+
+        static void MakeLanguageSelector(RectTransform parent, Vector2 pos)
+        {
+            var row = new GameObject("LanguageRow", typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(parent, false);
+            Rect(row, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), pos, V(296f, 58f));
+
+            var lbl = Txt("Label", row, "Langue", quicksand, 18f, OffWhite, TextAlignmentOptions.Left);
+            lbl.fontStyle = FontStyles.Bold;
+            Rect(lbl.rectTransform, V(0f, 0.5f), V(1f, 0.5f), V(0f, 0.5f), Vector2.zero, V(-138f, 26f));
+            Localize(lbl, "options.language");
+
+            var selector = row.gameObject.AddComponent<LanguageSelectorUI>();
+
+            var enBtn = MakeLangPill("EnPill", row, "EN", V(-62f, 0f), true, out Image enBg, out TMP_Text enTxt);
+            var frBtn = MakeLangPill("FrPill", row, "FR", V(0f, 0f),   false, out Image frBg, out TMP_Text frTxt);
+
+            Ref(selector, "enButton", enBtn);
+            Ref(selector, "frButton", frBtn);
+            Ref(selector, "enBackground", enBg);
+            Ref(selector, "frBackground", frBg);
+            Ref(selector, "enLabel", enTxt);
+            Ref(selector, "frLabel", frTxt);
+        }
+
+        static Button MakeLangPill(string name, RectTransform parent, string text, Vector2 rightOffset, bool active,
+            out Image bgImg, out TMP_Text txt)
+        {
+            var pill = Img(name, parent, active ? Gold : MutedBlue, spPill, Image.Type.Sliced, true);
+            bgImg = pill.GetComponent<Image>();
+            bgImg.pixelsPerUnitMultiplier = 1.8f;
+            Rect(pill, V(1f, 0.5f), V(1f, 0.5f), V(1f, 0.5f), rightOffset, V(56f, 36f));
+
+            var btn = pill.gameObject.AddComponent<Button>();
+            btn.targetGraphic = bgImg;
+            pill.gameObject.AddComponent<UIAnimationController>();
+
+            txt = Txt("Text", pill, text, lilita, 18f, active ? BgNavy : OffWhite, TextAlignmentOptions.Center);
+            Stretch(txt.rectTransform, 0f);
+            return btn;
+        }
+
+        static void Localize(TMP_Text target, string key)
+        {
+            var loc = target.gameObject.AddComponent<LocalizedText>();
+            var so = new SerializedObject(loc);
+            so.FindProperty("key").stringValue = key;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ========== UTILITAIRES ==========

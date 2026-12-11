@@ -67,9 +67,24 @@ namespace DoorQuiz.UI
             PopulateResolutions();
             LoadSettings();
             RegisterListeners();
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
         }
 
-        private void OnDestroy() => UnregisterListeners();
+        private void OnDestroy()
+        {
+            UnregisterListeners();
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged(string _) => RefreshStatusLabels();
+
+        private void RefreshStatusLabels()
+        {
+            if (invertYStatusLabel != null && invertYToggle != null)
+                invertYStatusLabel.text = LocalizationManager.Get(invertYToggle.isOn ? "status.enabled" : "status.disabled");
+            if (fullscreenStatusLabel != null && fullscreenToggle != null)
+                fullscreenStatusLabel.text = LocalizationManager.Get(fullscreenToggle.isOn ? "status.enabled" : "status.disabled");
+        }
 
         // ----- Listeners -----
         private void RegisterListeners()
@@ -128,7 +143,7 @@ namespace DoorQuiz.UI
         {
             PlayerPrefs.SetInt(InvertYKey, v ? 1 : 0);
             PlayerPrefs.Save();
-            if (invertYStatusLabel != null) invertYStatusLabel.text = v ? "Enabled" : "Disabled";
+            RefreshStatusLabels();
             InvertYChanged?.Invoke(v);
         }
 
@@ -137,7 +152,7 @@ namespace DoorQuiz.UI
             Screen.fullScreenMode = v ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             PlayerPrefs.SetInt(FullscreenKey, v ? 1 : 0);
             PlayerPrefs.Save();
-            if (fullscreenStatusLabel != null) fullscreenStatusLabel.text = v ? "Enabled" : "Disabled";
+            RefreshStatusLabels();
         }
 
         private void OnResolution(int idx)
@@ -168,8 +183,7 @@ namespace DoorQuiz.UI
             mouseSensitivitySlider.SetValueWithoutNotify(MouseSensitivity);
             invertYToggle.SetIsOnWithoutNotify(InvertMouseY);
             fullscreenToggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1);
-            if (invertYStatusLabel != null) invertYStatusLabel.text = invertYToggle.isOn ? "Enabled" : "Disabled";
-            if (fullscreenStatusLabel != null) fullscreenStatusLabel.text = fullscreenToggle.isOn ? "Enabled" : "Disabled";
+            RefreshStatusLabels();
 
             AudioListener.volume = masterVolumeSlider.value;
             Pct(masterVolumeValue, masterVolumeSlider.value);

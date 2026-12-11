@@ -344,9 +344,9 @@ namespace DoorQuiz.UI
             pendingAction = action;
 
             if (confirmTitleText != null)
-                confirmTitleText.text = action == PendingAction.Restart ? RestartTitle : QuitTitle;
+                confirmTitleText.text = LocalizationManager.Get(action == PendingAction.Restart ? "confirm.restart.title" : "confirm.quit.title");
             if (confirmBodyText != null)
-                confirmBodyText.text = action == PendingAction.Restart ? RestartBody : QuitBody;
+                confirmBodyText.text = LocalizationManager.Get(action == PendingAction.Restart ? "confirm.restart.body" : "confirm.quit.body");
 
             SetGroup(confirmModalGroup, true);
         }
