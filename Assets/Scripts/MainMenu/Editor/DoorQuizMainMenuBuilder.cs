@@ -7,44 +7,55 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace DoorQuiz.Editor
 {
     /// <summary>
-    /// Rebuilds the Door Quiz Main Menu scene from code.
-    /// All text is in ENGLISH. Layout matches the approved visual reference:
-    ///   - Left side: title + subtitle + buttons (left-aligned)
-    ///   - Right side: three architectural arched doors (center gold, flanking navy)
+    /// Rebuilds the Door Quiz Main Menu scene (MainMenu.unity) as an interactive Canvas.
+    /// All text is in ENGLISH. Layout matches the approved visual references:
+    ///   - Main Menu: Left-aligned title, subtitle & 4 buttons; 3 arched doors on the right.
+    ///   - Options Menu: Centered mini-doors + title, rounded container card, 3 arched panels, BACK button.
     /// Menu: Door Quiz / Rebuild Main Menu
     /// </summary>
     public static class DoorQuizMenuBuilder
     {
-        private const string ScenePath          = "Assets/MainMenu.unity";
-        private const string LilitaFontPath     = "Assets/UI/Fonts/LilitaOne-Regular.ttf";
-        private const string QuicksandFontPath  = "Assets/UI/Fonts/Quicksand-Regular.ttf";
-        private const string LilitaSdfPath      = "Assets/UI/Fonts/LilitaOne-Regular SDF.asset";
-        private const string QuicksandSdfPath   = "Assets/UI/Fonts/Quicksand-Regular SDF.asset";
+        private const string ScenePath         = "Assets/MainMenu.unity";
+        private const string LilitaFontPath    = "Assets/UI/Fonts/LilitaOne-Regular.ttf";
+        private const string QuicksandFontPath = "Assets/UI/Fonts/Quicksand-Regular.ttf";
+        private const string LilitaSdfPath     = "Assets/UI/Fonts/LilitaOne-Regular SDF.asset";
+        private const string QuicksandSdfPath  = "Assets/UI/Fonts/Quicksand-Regular SDF.asset";
 
         // --- Color palette ---
-        static readonly Color BgNavy       = H("141B2D");
-        static readonly Color DkBlue       = H("232C49");
-        static readonly Color MutedBlue    = H("3A4570");
-        static readonly Color BlueBorder   = H("55638F");
-        static readonly Color Gold         = H("F2B84B");
-        static readonly Color LightGold    = H("FFD98A");
-        static readonly Color DarkGold     = H("8A5A00");
-        static readonly Color OffWhite     = H("F4F1E8");
+        static readonly Color BgNavy     = H("141B2D");
+        static readonly Color DkBlue     = H("232C49");
+        static readonly Color MutedBlue  = H("3A4570");
+        static readonly Color BlueBorder = H("55638F");
+        static readonly Color Gold       = H("F2B84B");
+        static readonly Color LightGold  = H("FFD98A");
+        static readonly Color DarkGold   = H("8A5A00");
+        static readonly Color OffWhite   = H("F4F1E8");
 
         static TMP_FontAsset lilita;
         static TMP_FontAsset quicksand;
 
+        static Sprite spArchDoorFill, spArchDoorOutline;
+        static Sprite spArchPanelFill, spArchPanelOutline;
+        static Sprite spBtnFill, spBtnOutline;
+        static Sprite spRectFill, spRectOutline;
+        static Sprite spPill, spCircle, spGlow, spBeam;
+
         [MenuItem("Door Quiz/Rebuild Main Menu")]
         public static void Build()
         {
+            DoorQuizSpriteGenerator.GenerateAll();
+            LoadSprites();
+
             lilita    = LoadFont(LilitaSdfPath, LilitaFontPath);
             quicksand = LoadFont(QuicksandSdfPath, QuicksandFontPath);
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            CreateCamera();
             BuildCanvas();
             EditorSceneManager.SaveScene(scene, ScenePath);
             CleanBuildSettings();
@@ -53,397 +64,473 @@ namespace DoorQuiz.Editor
             Debug.Log("Door Quiz: Main Menu scene rebuilt successfully.");
         }
 
+        static void LoadSprites()
+        {
+            spArchDoorFill     = DoorQuizSpriteGenerator.Load("ArchDoorFill.png");
+            spArchDoorOutline  = DoorQuizSpriteGenerator.Load("ArchDoorOutline.png");
+            spArchPanelFill    = DoorQuizSpriteGenerator.Load("ArchPanelFill.png");
+            spArchPanelOutline = DoorQuizSpriteGenerator.Load("ArchPanelOutline.png");
+            spBtnFill          = DoorQuizSpriteGenerator.Load("MenuButtonFill.png");
+            spBtnOutline       = DoorQuizSpriteGenerator.Load("MenuButtonOutline.png");
+            spRectFill         = DoorQuizSpriteGenerator.Load("RoundedRectFill.png");
+            spRectOutline      = DoorQuizSpriteGenerator.Load("RoundedRectOutline.png");
+            spPill             = DoorQuizSpriteGenerator.Load("Pill.png");
+            spCircle           = DoorQuizSpriteGenerator.Load("Circle.png");
+            spGlow             = DoorQuizSpriteGenerator.Load("RadialGlow.png");
+            spBeam             = DoorQuizSpriteGenerator.Load("FloorBeam.png");
+        }
+
+        static void CreateCamera()
+        {
+            var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            camGo.tag = "MainCamera";
+            var cam = camGo.GetComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = BgNavy;
+            cam.orthographic = true;
+        }
+
         // ========== CANVAS ==========
         static void BuildCanvas()
         {
-            var go = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas),
-                typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
+            var go = new GameObject("DoorQuizCanvas", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
 
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
 
-            var scaler = go.GetComponent<UnityEngine.UI.CanvasScaler>();
-            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            var scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             RectTransform root = go.GetComponent<RectTransform>();
 
-            // Background
-            Img("Background", root, BgNavy, true);
+            // Fullscreen Dark Navy background
+            var bg = Img("Background", root, BgNavy);
+            Stretch(bg, 0);
 
-            // Decorative elements (behind everything)
-            BuildBackdrop(root);
-
-            // Panels
+            // Panels (each carries its own matching backdrop so transitions are clean)
             RectTransform mainPanel = StretchPanel("MainMenuPanel", root, true);
             RectTransform optPanel  = StretchPanel("OptionsPanel", root, true);
 
-            // Build content
             BuildMainMenu(mainPanel,
-                out UnityEngine.UI.Button playBtn,
-                out UnityEngine.UI.Button contBtn,
-                out UnityEngine.UI.Button optBtn,
-                out UnityEngine.UI.Button quitBtn);
+                out Button playBtn,
+                out Button contBtn,
+                out Button optBtn,
+                out Button quitBtn);
 
             BuildOptionsMenu(optPanel,
-                out UnityEngine.UI.Button backBtn,
+                out Button backBtn,
                 out OptionsMenuController optCtrl);
 
             // Controller
             var ctrlGo = new GameObject("MainMenuController", typeof(MainMenuController));
             var ctrl = ctrlGo.GetComponent<MainMenuController>();
-            Ref(ctrl, "mainMenuGroup", mainPanel.GetComponent<CanvasGroup>());
-            Ref(ctrl, "optionsGroup",  optPanel.GetComponent<CanvasGroup>());
+            Ref(ctrl, "mainMenuGroup",  mainPanel.GetComponent<CanvasGroup>());
+            Ref(ctrl, "optionsGroup",   optPanel.GetComponent<CanvasGroup>());
             Ref(ctrl, "playButton",     playBtn);
             Ref(ctrl, "continueButton", contBtn);
             Ref(ctrl, "optionsButton",  optBtn);
             Ref(ctrl, "quitButton",     quitBtn);
 
-            // Wire options back button
             Ref(optCtrl, "menuController", ctrl);
-
-            // Wire backBtn onClick to optCtrl.OnBackButton via SerializedObject
             WireButtonOnClick(backBtn, optCtrl, "OnBackButton");
 
             optPanel.gameObject.SetActive(false);
         }
 
-        // ========== BACKDROP (three doors on the right) ==========
-        static void BuildBackdrop(RectTransform root)
+        // ========== MAIN MENU BACKDROP (3 Doors + Floor Perspective) ==========
+        static void BuildMainMenuBackdrop(RectTransform parent)
         {
-            // --- Three doors on the right side of the screen ---
-            // Left door (small navy arch)
-            var leftDoor = Img("LeftDoor", root, DkBlue);
-            Rect(leftDoor, V(.55f,.05f), V(.55f,1f), V(.5f,.5f), V(80,10), V(240,660));
-            AddShadow(leftDoor, new Color(0,0,0,.2f), V(8,-10));
+            var backdrop = StretchPanel("MainMenuBackdrop", parent, false);
 
-            // Center door (large gold arch — focal point)
-            var centerDoor = Img("CenterDoor", root, Gold);
-            Rect(centerDoor, V(.68f,.03f), V(.68f,1f), V(.5f,.5f), V(0,0), V(310,780));
-            AddShadow(centerDoor, new Color(0,0,0,.35f), V(12,-16));
+            // Warm radial glow behind center door
+            var glow = Img("DoorGlow", backdrop, new Color(Gold.r, Gold.g, Gold.b, 0.16f), spGlow);
+            Rect(glow, V(0.67f, 0.48f), V(0.67f, 0.48f), V(0.5f, 0.5f), V(0, 40), V(920, 920));
 
-            // Inner door panel (slightly darker gold)
-            var innerDoor = Img("InnerDoor", centerDoor, new Color(Gold.r*.92f, Gold.g*.88f, Gold.b*.78f, 1f));
-            Rect(innerDoor, V(.5f,0), V(.5f,1), V(.5f,.5f), V(0,0), V(-50,0));
-            innerDoor.anchorMin = new Vector2(0.08f, 0.04f);
-            innerDoor.anchorMax = new Vector2(0.92f, 0.96f);
-            innerDoor.offsetMin = Vector2.zero;
-            innerDoor.offsetMax = Vector2.zero;
+            // Perspective floor grid below horizon (y = 216 from bottom)
+            BuildFloorGrid(backdrop, 216f, 0.67f);
 
-            // Door handle
-            var handle = Img("Handle", centerDoor, DarkGold);
-            Rect(handle, V(.72f,.42f), V(.72f,.42f), V(.5f,.5f), V(0,0), V(16,16));
+            // Floor light beam under center door
+            var beam = Img("FloorBeam", backdrop, new Color(Gold.r, Gold.g, Gold.b, 0.18f), spBeam);
+            Rect(beam, V(0.67f, 0f), V(0.67f, 0f), V(0.5f, 1f), V(0, 216f), V(680, 195));
 
-            // Right door (small navy arch)
-            var rightDoor = Img("RightDoor", root, DkBlue);
-            Rect(rightDoor, V(.84f,.05f), V(.84f,1f), V(.5f,.5f), V(0,10), V(220,620));
-            AddShadow(rightDoor, new Color(0,0,0,.2f), V(8,-10));
+            // Left flanking door (Dark Navy arch + BlueBorder outline)
+            CreateArchDoor("LeftDoor", backdrop, V(0.535f, 0f), V(0, 216f), V(290, 480), DkBlue, BlueBorder, false);
 
-            // Floor glow under center door
-            var glow = Img("FloorGlow", root, new Color(Gold.r, Gold.g, Gold.b, .12f));
-            Rect(glow, V(.68f,0), V(.68f,0), V(.5f,0), V(0,20), V(380,80));
+            // Right flanking door (Dark Navy arch + BlueBorder outline)
+            CreateArchDoor("RightDoor", backdrop, V(0.805f, 0f), V(0, 216f), V(290, 480), DkBlue, BlueBorder, false);
+
+            // Center hero door (Primary Gold arch + LightGold rim + inner groove + handle)
+            CreateArchDoor("CenterDoor", backdrop, V(0.67f, 0f), V(0, 216f), V(385, 585), Gold, LightGold, true);
+        }
+
+        static void CreateArchDoor(string name, RectTransform parent, Vector2 anchor, Vector2 pos, Vector2 size,
+            Color fillCol, Color outlineCol, bool isHero)
+        {
+            float ppu = 256f / Mathf.Max(1f, size.x);
+            var door = Img(name, parent, fillCol, spArchDoorFill, Image.Type.Sliced);
+            door.GetComponent<Image>().pixelsPerUnitMultiplier = ppu;
+            Rect(door, anchor, anchor, V(0.5f, 0f), pos, size);
+            AddShadow(door, new Color(0, 0, 0, isHero ? 0.35f : 0.22f), V(8, -12));
+
+            if (isHero)
+            {
+                // Inner arch groove
+                var innerOutline = Img("InnerArch", door, new Color(DarkGold.r, DarkGold.g, DarkGold.b, 0.35f), spArchDoorOutline, Image.Type.Sliced);
+                innerOutline.GetComponent<Image>().pixelsPerUnitMultiplier = ppu;
+                Stretch(innerOutline, 22f);
+
+                // Circular handle on the right
+                var handle = Img("Handle", door, DarkGold, spCircle);
+                Rect(handle, V(0.82f, 0.30f), V(0.82f, 0.30f), V(0.5f, 0.5f), V(0, 0), V(30, 30));
+            }
+
+            var outline = Img("Outline", door, outlineCol, spArchDoorOutline, Image.Type.Sliced);
+            outline.GetComponent<Image>().pixelsPerUnitMultiplier = ppu;
+            Stretch(outline, 0f);
+        }
+
+        static void BuildFloorGrid(RectTransform parent, float horizonY, float vanishX)
+        {
+            var grid = StretchPanel("FloorGrid", parent, false);
 
             // Horizon line
-            var horizon = Img("HorizonLine", root, new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, .4f));
-            Rect(horizon, V(0,0), V(1,0), V(.5f,0), V(0,94), V(0,1));
+            var horizon = Img("HorizonLine", grid, new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, 0.38f));
+            Rect(horizon, V(0, 0), V(1, 0), V(0.5f, 0), V(0, horizonY), V(0, 1.5f));
 
-            // Subtle edge lines
-            var leftEdge = Img("LeftEdge", root, new Color(MutedBlue.r, MutedBlue.g, MutedBlue.b, .35f));
-            Rect(leftEdge, V(0,.08f), V(0,.92f), V(0,.5f), V(72,0), V(1,0));
-            var rightEdge = Img("RightEdge", root, new Color(MutedBlue.r, MutedBlue.g, MutedBlue.b, .35f));
-            Rect(rightEdge, V(1,.08f), V(1,.92f), V(1,.5f), V(-72,0), V(1,0));
-
-            // Decorative corner arches (top-right, bottom-right)
-            var trArch = Img("TopRightArch", root, new Color(MutedBlue.r, MutedBlue.g, MutedBlue.b, .15f));
-            Rect(trArch, V(1,1), V(1,1), V(1,1), V(-40,-40), V(180,180));
-            var brArch = Img("BottomRightArch", root, new Color(MutedBlue.r, MutedBlue.g, MutedBlue.b, .12f));
-            Rect(brArch, V(1,0), V(1,0), V(1,0), V(-60,60), V(140,140));
-
-            // Grid lines under doors (perspective effect)
-            for (int i = 0; i < 5; i++)
+            // Horizontal perspective lines
+            float[] yOffsets = { 172f, 118f, 52f };
+            for (int i = 0; i < yOffsets.Length; i++)
             {
-                float alpha = Mathf.Lerp(.2f, .06f, i / 4f);
-                var gridLine = Img($"GridLine_{i}", root, new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, alpha));
-                float y = 20 + i * 15;
-                Rect(gridLine, V(.52f,0), V(.88f,0), V(.5f,0), V(0,y), V(0,1));
+                var line = Img($"FloorH_{i}", grid, new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, 0.22f));
+                Rect(line, V(0, 0), V(1, 0), V(0.5f, 0), V(0, yOffsets[i]), V(0, 1f));
+            }
+
+            // Converging perspective rays from vanishing point
+            float[] angles = { -68f, -48f, -26f, 0f, 26f, 48f, 68f };
+            for (int i = 0; i < angles.Length; i++)
+            {
+                var ray = Img($"FloorRay_{i}", grid, new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, 0.22f));
+                Rect(ray, V(vanishX, 0), V(vanishX, 0), V(0.5f, 1f), V(0, horizonY), V(1.5f, 950f));
+                ray.localRotation = Quaternion.Euler(0, 0, angles[i]);
             }
         }
 
-        // ========== MAIN MENU ==========
+        // ========== MAIN MENU CONTENT ==========
         static void BuildMainMenu(RectTransform parent,
-            out UnityEngine.UI.Button playBtn,
-            out UnityEngine.UI.Button contBtn,
-            out UnityEngine.UI.Button optBtn,
-            out UnityEngine.UI.Button quitBtn)
+            out Button playBtn,
+            out Button contBtn,
+            out Button optBtn,
+            out Button quitBtn)
         {
-            // Left-aligned content area
-            var content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
-            content.SetParent(parent, false);
-            Rect(content, V(0,0), V(.42f,1), V(0,.5f), V(92,0), V(0,0));
+            BuildMainMenuBackdrop(parent);
 
-            // Title "DOOR QUIZ" — large, bold, top-left
-            var title = Txt("Title", content, "DOOR QUIZ", lilita, 92, OffWhite, TextAlignmentOptions.Left);
-            Rect(title.rectTransform, V(0,1), V(1,1), V(0,1), V(0,-120), V(0,110));
-            AddShadow(title.gameObject, new Color(0,0,0,.4f), V(5,-6));
+            // Left-aligned content column
+            var content = new GameObject("LeftColumn", typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(parent, false);
+            Rect(content, V(0, 0), V(0, 1), V(0, 0.5f), V(156, 0), V(560, 0));
+
+            // Title "DOOR QUIZ"
+            var title = Txt("Title", content, "DOOR QUIZ", lilita, 102, OffWhite, TextAlignmentOptions.Left);
+            Rect(title.rectTransform, V(0, 1), V(1, 1), V(0, 1), V(0, -245), V(0, 118));
+            AddShadow(title.gameObject, new Color(DarkGold.r, DarkGold.g, DarkGold.b, 0.85f), V(0, -6));
 
             // Subtitle
-            var sub = Txt("Subtitle", content, "Three doors. One correct answer.", quicksand, 19, new Color(OffWhite.r, OffWhite.g, OffWhite.b, .8f), TextAlignmentOptions.Left);
-            Rect(sub.rectTransform, V(0,1), V(1,1), V(0,1), V(4,-250), V(0,30));
+            var sub = Txt("Subtitle", content, "Three doors. One correct answer.", quicksand, 22,
+                new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.85f), TextAlignmentOptions.Left);
+            Rect(sub.rectTransform, V(0, 1), V(1, 1), V(0, 1), V(4, -372), V(0, 34));
 
-            // Gold divider
+            // Subtle gold divider
             var divider = Img("Divider", content, Gold);
-            Rect(divider, V(0,1), V(0,1), V(0,1), V(4,-296), V(50,3));
+            Rect(divider, V(0, 1), V(0, 1), V(0, 1), V(4, -418), V(54, 3));
 
-            // --- Buttons ---
-            float btnW = 370, btnH = 76;
-            float secW = 310, secH = 60;
-            float startY = -340;
+            // Four buttons (exact order: PLAY, CONTINUE, OPTIONS, QUIT)
+            float btnW = 460f;
+            float startY = -460f;
 
-            playBtn = MakeButton("PlayButton", content, "PLAY", V(0,1), V(0,1), V(0,1),
-                V(0, startY), V(btnW, btnH), true);
+            playBtn = MakeButton("PlayButton",     content, "PLAY",     V(0, 1), V(0, 1), V(0, 1), V(0, startY),         V(btnW, 82), true);
+            contBtn = MakeButton("ContinueButton", content, "CONTINUE", V(0, 1), V(0, 1), V(0, 1), V(0, startY - 98),    V(btnW, 68), false);
+            optBtn  = MakeButton("OptionsButton",  content, "OPTIONS",  V(0, 1), V(0, 1), V(0, 1), V(0, startY - 180),   V(btnW, 68), false);
+            quitBtn = MakeButton("QuitButton",     content, "QUIT",     V(0, 1), V(0, 1), V(0, 1), V(0, startY - 262),   V(btnW, 68), false);
 
-            contBtn = MakeButton("ContinueButton", content, "CONTINUE", V(0,1), V(0,1), V(0,1),
-                V(26, startY - 90), V(secW, secH), false);
-
-            optBtn = MakeButton("OptionsButton", content, "OPTIONS", V(0,1), V(0,1), V(0,1),
-                V(26, startY - 158), V(secW, secH), false);
-
-            quitBtn = MakeButton("QuitButton", content, "QUIT", V(0,1), V(0,1), V(0,1),
-                V(26, startY - 226), V(secW, secH), false);
-
-            // Footer
-            var footer = Txt("Footer", parent, "University project · Unity · v0.1", quicksand, 14,
-                new Color(OffWhite.r, OffWhite.g, OffWhite.b, .45f), TextAlignmentOptions.Left);
-            Rect(footer.rectTransform, V(0,0), V(0,0), V(0,0), V(92,38), V(400,24));
+            // Footer bottom-left
+            var footer = Txt("Footer", parent, "University project · Unity · v0.1", quicksand, 15,
+                new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.50f), TextAlignmentOptions.Left);
+            Rect(footer.rectTransform, V(0, 0), V(0, 0), V(0, 0), V(156, 48), V(420, 26));
         }
 
         // ========== OPTIONS MENU ==========
         static void BuildOptionsMenu(RectTransform parent,
-            out UnityEngine.UI.Button backBtn,
+            out Button backBtn,
             out OptionsMenuController optCtrl)
         {
-            // OPTIONS title centered
-            var title = Txt("Title", parent, "OPTIONS", lilita, 56, OffWhite, TextAlignmentOptions.Center);
-            Rect(title.rectTransform, V(.5f,1), V(.5f,1), V(.5f,1), V(0,-72), V(500,70));
+            var backdrop = StretchPanel("OptionsBackdrop", parent, false);
 
-            // Subtitle
-            var sub = Txt("Subtitle", parent, "CUSTOMIZE YOUR EXPERIENCE", quicksand, 17, LightGold, TextAlignmentOptions.Center);
-            sub.characterSpacing = 3f;
-            Rect(sub.rectTransform, V(.5f,1), V(.5f,1), V(.5f,1), V(0,-134), V(600,28));
+            // Subtle top glow behind OPTIONS title
+            var topGlow = Img("TopGlow", backdrop, new Color(Gold.r, Gold.g, Gold.b, 0.12f), spGlow);
+            Rect(topGlow, V(0.5f, 1f), V(0.5f, 1f), V(0.5f, 0.5f), V(0, -110), V(820, 420));
 
-            // Gold divider
-            var div = Img("Divider", parent, Gold);
-            Rect(div, V(.5f,1), V(.5f,1), V(.5f,1), V(0,-172), V(50,3));
+            // Large subtle flanking arch silhouettes on left and right edges
+            CreateArchDoor("LeftFlankArch",  backdrop, V(0.03f, 0f), V(0, 0), V(520, 820), new Color(DkBlue.r, DkBlue.g, DkBlue.b, 0.45f), new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, 0.3f), false);
+            CreateArchDoor("RightFlankArch", backdrop, V(0.97f, 0f), V(0, 0), V(520, 820), new Color(DkBlue.r, DkBlue.g, DkBlue.b, 0.45f), new Color(BlueBorder.r, BlueBorder.g, BlueBorder.b, 0.3f), false);
 
-            // --- Container card with border ---
-            var cardBorder = Img("CardBorder", parent, BlueBorder);
-            Rect(cardBorder, V(.5f,.5f), V(.5f,.5f), V(.5f,.5f), V(0,-20), V(1540,610));
-            AddShadow(cardBorder, new Color(0,0,0,.3f), V(10,-14));
+            // Subtle floor grid at bottom
+            BuildFloorGrid(backdrop, 158f, 0.5f);
 
-            var card = Img("Card", cardBorder, new Color(DkBlue.r, DkBlue.g, DkBlue.b, .92f));
-            Stretch(card, 3);
+            // --- Header with mini 3-door icon + OPTIONS ---
+            var header = new GameObject("Header", typeof(RectTransform)).GetComponent<RectTransform>();
+            header.SetParent(parent, false);
+            Rect(header, V(0.5f, 1f), V(0.5f, 1f), V(0.5f, 1f), V(0, -52), V(560, 100));
 
-            // --- Three settings panels ---
-            float panelW = 460, panelH = 530, panelSpacing = 500;
+            BuildMiniDoorsIcon(header, V(-195, 2));
 
-            var audioPanel   = MakeSettingsPanel("AudioPanel",   card, "AUDIO",    V(-panelSpacing,0), V(panelW,panelH), false);
-            var gamePanel    = MakeSettingsPanel("GameplayPanel", card, "GAMEPLAY", V(0,0),             V(panelW,panelH), true);  // gold border
-            var displayPanel = MakeSettingsPanel("DisplayPanel", card, "DISPLAY",  V(panelSpacing,0),  V(panelW,panelH), false);
+            var title = Txt("Title", header, "OPTIONS", lilita, 76, OffWhite, TextAlignmentOptions.Left);
+            Rect(title.rectTransform, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0, 0.5f), V(-115, 0), V(380, 92));
+            AddShadow(title.gameObject, new Color(DarkGold.r, DarkGold.g, DarkGold.b, 0.85f), V(0, -5));
+
+            var sub = Txt("Subtitle", parent, "CUSTOMIZE YOUR EXPERIENCE", quicksand, 16, LightGold, TextAlignmentOptions.Center);
+            sub.characterSpacing = 3.5f;
+            Rect(sub.rectTransform, V(0.5f, 1f), V(0.5f, 1f), V(0.5f, 1f), V(0, -150), V(600, 26));
+
+            // --- Large rounded container card ---
+            var card = Img("OptionsCard", parent, DkBlue, spRectFill, Image.Type.Sliced);
+            Rect(card, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), V(0, -18), V(1340, 620));
+            AddShadow(card, new Color(0, 0, 0, 0.35f), V(0, -14));
+
+            var cardBorder = Img("CardOutline", card, BlueBorder, spRectOutline, Image.Type.Sliced);
+            Stretch(cardBorder, 0f);
+
+            // --- Three arched panels inside the card ---
+            float panelW = 390f, panelH = 540f, spacing = 428f;
+
+            var audioPanel   = MakeArchedSettingsPanel("AudioPanel",    card, "AUDIO",    V(-spacing, 0), V(panelW, panelH), false);
+            var gamePanel    = MakeArchedSettingsPanel("GameplayPanel", card, "GAMEPLAY", V(0, 0),        V(panelW, panelH), true);
+            var displayPanel = MakeArchedSettingsPanel("DisplayPanel",  card, "DISPLAY",  V(spacing, 0),  V(panelW, panelH), false);
 
             // --- Audio controls ---
-            var masterSlider = MakeSlider("MasterVolume", audioPanel, "MASTER VOLUME", V(0,100), 0.8f, out TMP_Text masterVal);
-            var musicSlider  = MakeSlider("MusicVolume",  audioPanel, "MUSIC VOLUME",  V(0,0),   0.6f, out TMP_Text musicVal);
-            var sfxSlider    = MakeSlider("SfxVolume",    audioPanel, "SFX VOLUME",    V(0,-100), 1f, out TMP_Text sfxVal);
+            var masterSlider = MakeSlider("MasterVolume", audioPanel, "MASTER VOLUME", V(0, 75),   0.8f, null, out TMP_Text masterVal);
+            var musicSlider  = MakeSlider("MusicVolume",  audioPanel, "MUSIC VOLUME",  V(0, -25),  0.6f, null, out TMP_Text musicVal);
+            var sfxSlider    = MakeSlider("SfxVolume",    audioPanel, "SFX VOLUME",    V(0, -125), 1.0f, null, out TMP_Text sfxVal);
 
             // --- Gameplay controls ---
-            var sensSlider = MakeSlider("Sensitivity", gamePanel, "MOUSE SENSITIVITY", V(0,100), 0.45f, out TMP_Text sensVal);
-            sensSlider.minValue = 0f;
-            sensSlider.maxValue = 1f;
-            sensSlider.value = 0.45f;
-            sensVal.text = "45%";
-            var invertToggle = MakeToggle("InvertY", gamePanel, "INVERT Y AXIS", V(0,-30));
+            var sensSlider = MakeSlider("Sensitivity", gamePanel, "MOUSE SENSITIVITY", V(0, 75), 0.45f, "In-game cursor speed", out TMP_Text sensVal);
+            var invertToggle = MakeToggle("InvertY", gamePanel, "INVERT Y AXIS", V(0, -45), false, out TMP_Text invertStatus);
 
             // --- Display controls ---
-            var fsToggle     = MakeToggle("Fullscreen", displayPanel, "FULLSCREEN", V(0,100));
-            var resDd        = MakeDropdown("Resolution", displayPanel, "RESOLUTION", V(0,-30));
+            var fsToggle = MakeToggle("Fullscreen", displayPanel, "FULLSCREEN", V(0, 75), true, out TMP_Text fsStatus);
+            var resDd    = MakeDropdown("Resolution", displayPanel, "RESOLUTION", V(0, -45));
 
             // --- OptionsMenuController ---
             var optGo = new GameObject("OptionsMenuController", typeof(OptionsMenuController));
             optGo.transform.SetParent(parent, false);
             optCtrl = optGo.GetComponent<OptionsMenuController>();
-            Ref(optCtrl, "masterVolumeSlider",    masterSlider);
-            Ref(optCtrl, "musicVolumeSlider",     musicSlider);
-            Ref(optCtrl, "sfxVolumeSlider",       sfxSlider);
-            Ref(optCtrl, "masterVolumeValue",     masterVal);
-            Ref(optCtrl, "musicVolumeValue",      musicVal);
-            Ref(optCtrl, "sfxVolumeValue",        sfxVal);
-            Ref(optCtrl, "mouseSensitivitySlider",sensSlider);
-            Ref(optCtrl, "invertYToggle",         invertToggle);
-            Ref(optCtrl, "mouseSensitivityValue", sensVal);
-            Ref(optCtrl, "fullscreenToggle",      fsToggle);
-            Ref(optCtrl, "resolutionDropdown",    resDd);
+            Ref(optCtrl, "masterVolumeSlider",     masterSlider);
+            Ref(optCtrl, "musicVolumeSlider",      musicSlider);
+            Ref(optCtrl, "sfxVolumeSlider",        sfxSlider);
+            Ref(optCtrl, "masterVolumeValue",      masterVal);
+            Ref(optCtrl, "musicVolumeValue",       musicVal);
+            Ref(optCtrl, "sfxVolumeValue",         sfxVal);
+            Ref(optCtrl, "mouseSensitivitySlider", sensSlider);
+            Ref(optCtrl, "invertYToggle",          invertToggle);
+            Ref(optCtrl, "mouseSensitivityValue",  sensVal);
+            Ref(optCtrl, "invertYStatusLabel",     invertStatus);
+            Ref(optCtrl, "fullscreenToggle",       fsToggle);
+            Ref(optCtrl, "resolutionDropdown",     resDd);
+            Ref(optCtrl, "fullscreenStatusLabel",  fsStatus);
 
-            // --- BACK button ---
-            backBtn = MakeButton("BackButton", parent, "BACK", V(0,0), V(0,0), V(0,0),
-                V(92,56), V(270,60), false);
+            // --- BACK button (bottom-left) ---
+            backBtn = MakeButton("BackButton", parent, "BACK", V(0.5f, 0.5f), V(0.5f, 0.5f), V(0, 0.5f),
+                V(-670, -415), V(330, 68), false);
 
-            // Footer (right-aligned)
-            var footer = Txt("Footer", parent, "University project · Unity · v0.1", quicksand, 14,
-                new Color(OffWhite.r, OffWhite.g, OffWhite.b, .45f), TextAlignmentOptions.Right);
-            Rect(footer.rectTransform, V(1,0), V(1,0), V(1,0), V(-92,38), V(400,24));
+            // --- Footer (bottom-right) ---
+            var footer = Txt("Footer", parent, "University project · Unity · v0.1", quicksand, 15,
+                new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.50f), TextAlignmentOptions.Right);
+            Rect(footer.rectTransform, V(0.5f, 0.5f), V(0.5f, 0.5f), V(1, 0.5f), V(670, -415), V(420, 26));
         }
 
-        // ========== SETTINGS PANEL ==========
-        static RectTransform MakeSettingsPanel(string name, RectTransform parent, string heading,
+        static void BuildMiniDoorsIcon(RectTransform parent, Vector2 pos)
+        {
+            var icon = new GameObject("MiniDoorsIcon", typeof(RectTransform)).GetComponent<RectTransform>();
+            icon.SetParent(parent, false);
+            Rect(icon, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), pos, V(100, 82));
+
+            CreateSimpleMiniDoor("MiniLeft",  icon, V(0.22f, 0f), V(38, 56), DkBlue, BlueBorder);
+            CreateSimpleMiniDoor("MiniRight", icon, V(0.78f, 0f), V(38, 56), DkBlue, BlueBorder);
+            var center = CreateSimpleMiniDoor("MiniCenter", icon, V(0.5f, 0f), V(48, 72), Gold, LightGold);
+            var dot = Img("Handle", center, DarkGold, spCircle);
+            Rect(dot, V(0.78f, 0.35f), V(0.78f, 0.35f), V(0.5f, 0.5f), V(0, 0), V(6, 6));
+        }
+
+        static RectTransform CreateSimpleMiniDoor(string name, RectTransform parent, Vector2 anchor, Vector2 size, Color fill, Color outlineCol)
+        {
+            var door = Img(name, parent, fill, spArchDoorFill, Image.Type.Simple);
+            Rect(door, anchor, anchor, V(0.5f, 0f), Vector2.zero, size);
+            var outline = Img("Outline", door, outlineCol, spArchDoorOutline, Image.Type.Simple);
+            Stretch(outline, 0f);
+            return door;
+        }
+
+        // ========== ARCHED SETTINGS PANEL ==========
+        static RectTransform MakeArchedSettingsPanel(string name, RectTransform parent, string heading,
             Vector2 pos, Vector2 size, bool goldBorder)
         {
-            Color borderCol = goldBorder ? Gold : BlueBorder;
-            var border = Img(name + "Border", parent, borderCol);
-            Rect(border, V(.5f,.5f), V(.5f,.5f), V(.5f,.5f), pos, size);
+            float ppu = 256f / Mathf.Max(1f, size.x);
+            var panel = Img(name, parent, BgNavy, spArchPanelFill, Image.Type.Sliced);
+            panel.GetComponent<Image>().pixelsPerUnitMultiplier = ppu;
+            Rect(panel, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), pos, size);
 
-            var panel = Img(name, border, new Color(BgNavy.r, BgNavy.g, BgNavy.b, .85f));
-            Stretch(panel, 3);
+            var outline = Img("Outline", panel, goldBorder ? Gold : BlueBorder, spArchPanelOutline, Image.Type.Sliced);
+            outline.GetComponent<Image>().pixelsPerUnitMultiplier = ppu;
+            Stretch(outline, 0f);
 
-            // Heading
-            var hd = Txt("Heading", panel, heading, lilita, 26, LightGold, TextAlignmentOptions.Center);
-            Rect(hd.rectTransform, V(.5f,1), V(.5f,1), V(.5f,1), V(0,-44), V(380,40));
-
-            // Heading underline
-            var line = Img("HeadingLine", panel, Gold);
-            Rect(line, V(.5f,1), V(.5f,1), V(.5f,1), V(0,-72), V(44,2));
+            var hd = Txt("Heading", panel, heading, lilita, 30, Gold, TextAlignmentOptions.Center);
+            Rect(hd.rectTransform, V(0.5f, 1f), V(0.5f, 1f), V(0.5f, 1f), V(0, -108), V(320, 42));
 
             return panel;
         }
 
         // ========== BUTTON ==========
-        static UnityEngine.UI.Button MakeButton(string name, RectTransform parent, string label,
+        static Button MakeButton(string name, RectTransform parent, string label,
             Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size, bool isPrimary)
         {
             Color borderCol = isPrimary ? LightGold : BlueBorder;
             Color faceCol   = isPrimary ? Gold      : DkBlue;
-            Color textCol   = isPrimary ? DarkGold  : OffWhite;
-            float fontSize  = isPrimary ? 32f       : 24f;
+            Color textCol   = isPrimary ? BgNavy    : OffWhite;
+            float fontSize  = isPrimary ? 34f       : 26f;
 
-            var border = Img(name, parent, borderCol);
-            Rect(border, aMin, aMax, pivot, pos, size);
-            AddShadow(border, new Color(0,0,0,.28f), V(5,-6));
+            var root = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            root.SetParent(parent, false);
+            Rect(root, aMin, aMax, pivot, pos, size);
 
-            var face = Img("Face", border, faceCol, true);
-            Stretch(face, 3);
-            var btn = face.gameObject.AddComponent<UnityEngine.UI.Button>();
-            btn.targetGraphic = face.GetComponent<UnityEngine.UI.Image>();
+            var face = Img("Face", root, faceCol, spBtnFill, Image.Type.Sliced, true);
+            Stretch(face, 0f);
+            AddShadow(face, new Color(0, 0, 0, 0.35f), V(0, -5));
+
+            var outline = Img("Outline", face, borderCol, spBtnOutline, Image.Type.Sliced);
+            Stretch(outline, 0f);
+
+            var btn = face.gameObject.AddComponent<Button>();
+            btn.targetGraphic = face.GetComponent<Image>();
 
             var colors = btn.colors;
             colors.normalColor      = Color.white;
-            colors.highlightedColor = isPrimary ? new Color(1,.94f,.75f) : new Color(1.14f,1.14f,1.24f);
-            colors.pressedColor     = isPrimary ? new Color(.85f,.66f,.24f) : new Color(.62f,.68f,.88f);
+            colors.highlightedColor = isPrimary ? new Color(1f, 0.95f, 0.78f) : new Color(1.18f, 1.22f, 1.35f);
+            colors.pressedColor     = isPrimary ? new Color(0.85f, 0.66f, 0.24f) : new Color(0.75f, 0.80f, 0.95f);
             colors.selectedColor    = colors.highlightedColor;
-            colors.disabledColor    = new Color(.26f,.3f,.43f);
-            colors.fadeDuration     = .14f;
+            colors.disabledColor    = new Color(0.5f, 0.5f, 0.55f, 0.55f);
+            colors.fadeDuration     = 0.12f;
             btn.colors = colors;
 
             face.gameObject.AddComponent<UIAnimationController>();
 
-            var txt = Txt("Label", face, label, lilita, fontSize, textCol, TextAlignmentOptions.Center);
-            Stretch(txt.rectTransform, 0);
-            txt.margin = new Vector4(16,4,40,0);
+            var txt = Txt("Label", face, label, lilita, fontSize, textCol, TextAlignmentOptions.Left);
+            Rect(txt.rectTransform, V(0, 0), V(1, 1), V(0.5f, 0.5f), V(-12, 0), V(-96, 0));
 
-            // Gold diamond ornament on right side
-            var diamond = Img("Diamond", face, isPrimary ? DarkGold : Gold);
-            Rect(diamond, V(1,.5f), V(1,.5f), V(1,.5f), V(-24,0), V(10,10));
-            diamond.localRotation = Quaternion.Euler(0,0,45);
+            // Circular dot ornament on the right side
+            var dot = Img("Dot", face, isPrimary ? DarkGold : Gold, spCircle);
+            Rect(dot, V(1, 0.5f), V(1, 0.5f), V(1, 0.5f), V(-34, 0), V(12, 12));
 
             return btn;
         }
 
         // ========== SLIDER ==========
-        static UnityEngine.UI.Slider MakeSlider(string name, RectTransform parent, string label,
-            Vector2 pos, float defaultVal, out TMP_Text valueLabel)
+        static Slider MakeSlider(string name, RectTransform parent, string label,
+            Vector2 pos, float defaultVal, string subLabel, out TMP_Text valueLabel)
         {
             var row = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
-            Rect(row, V(.5f,.5f), V(.5f,.5f), V(.5f,.5f), pos, V(380,70));
+            Rect(row, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), pos, V(310, 74));
 
-            // Label
-            var lbl = Txt("Label", row, label, quicksand, 16, OffWhite, TextAlignmentOptions.Left);
+            var lbl = Txt("Label", row, label, quicksand, 17, OffWhite, TextAlignmentOptions.Left);
             lbl.fontStyle = FontStyles.Bold;
-            Rect(lbl.rectTransform, V(0,1), V(1,1), V(0,1), V(0,-4), V(-80,24));
+            Rect(lbl.rectTransform, V(0, 1), V(1, 1), V(0, 1), V(0, -2), V(-72, 24));
 
-            // Value
-            valueLabel = Txt("Value", row, $"{Mathf.RoundToInt(defaultVal*100)}%", quicksand, 15, LightGold, TextAlignmentOptions.Right);
-            Rect(valueLabel.rectTransform, V(1,1), V(1,1), V(1,1), V(0,-4), V(68,24));
+            valueLabel = Txt("Value", row, $"{Mathf.RoundToInt(defaultVal * 100)}%", quicksand, 17, Gold, TextAlignmentOptions.Right);
+            valueLabel.fontStyle = FontStyles.Bold;
+            Rect(valueLabel.rectTransform, V(1, 1), V(1, 1), V(1, 1), V(0, -2), V(68, 24));
 
-            // Slider
-            var sliderRoot = Img("Slider", row, Color.clear, true);
-            Rect(sliderRoot, V(0,0), V(1,0), V(.5f,0), V(0,4), V(-4,20));
-            var slider = sliderRoot.gameObject.AddComponent<UnityEngine.UI.Slider>();
-            slider.minValue = 0; slider.maxValue = 1; slider.value = defaultVal;
+            var sliderRoot = Img("Slider", row, Color.clear, null, Image.Type.Simple, true);
+            Rect(sliderRoot, V(0, 0.5f), V(1, 0.5f), V(0.5f, 0.5f), V(0, -2), V(0, 26));
+            var slider = sliderRoot.gameObject.AddComponent<Slider>();
+            slider.minValue = 0f; slider.maxValue = 1f; slider.value = defaultVal;
 
-            // Track
-            var track = Img("Background", sliderRoot, MutedBlue);
-            Rect(track, V(0,.5f), V(1,.5f), V(.5f,.5f), Vector2.zero, V(0,6));
+            var track = Img("Background", sliderRoot, MutedBlue, spPill, Image.Type.Sliced);
+            track.GetComponent<Image>().pixelsPerUnitMultiplier = 6f;
+            Rect(track, V(0, 0.5f), V(1, 0.5f), V(0.5f, 0.5f), Vector2.zero, V(0, 10));
 
-            // Fill area
             var fillArea = new GameObject("FillArea", typeof(RectTransform)).GetComponent<RectTransform>();
             fillArea.SetParent(sliderRoot, false);
-            fillArea.anchorMin = Vector2.zero; fillArea.anchorMax = Vector2.one;
-            fillArea.offsetMin = V(10,0); fillArea.offsetMax = V(-10,0);
-            var fill = Img("Fill", fillArea, Gold);
+            fillArea.anchorMin = new Vector2(0, 0.5f); fillArea.anchorMax = new Vector2(1, 0.5f);
+            fillArea.sizeDelta = new Vector2(-16, 10);
+            var fill = Img("Fill", fillArea, Gold, spPill, Image.Type.Sliced);
+            fill.GetComponent<Image>().pixelsPerUnitMultiplier = 6f;
             Stretch(fill, 0);
 
-            // Handle
             var handleArea = new GameObject("HandleSlideArea", typeof(RectTransform)).GetComponent<RectTransform>();
             handleArea.SetParent(sliderRoot, false);
-            Stretch(handleArea, 0);
-            var handle = Img("Handle", handleArea, LightGold, true);
-            Rect(handle, V(.5f,.5f), V(.5f,.5f), V(.5f,.5f), Vector2.zero, V(18,18));
-            AddShadow(handle, new Color(0,0,0,.25f), V(2,-2));
+            handleArea.anchorMin = new Vector2(0, 0.5f); handleArea.anchorMax = new Vector2(1, 0.5f);
+            handleArea.sizeDelta = new Vector2(-24, 0);
+
+            var handle = Img("Handle", handleArea, LightGold, spCircle, Image.Type.Simple, true);
+            Rect(handle, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), Vector2.zero, V(24, 24));
+            AddShadow(handle, new Color(0, 0, 0, 0.35f), V(0, -2));
 
             slider.fillRect = fill;
             slider.handleRect = handle;
-            slider.targetGraphic = handle.GetComponent<UnityEngine.UI.Image>();
-            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            slider.targetGraphic = handle.GetComponent<Image>();
+            slider.direction = Slider.Direction.LeftToRight;
             sliderRoot.gameObject.AddComponent<UIAnimationController>();
+
+            if (!string.IsNullOrEmpty(subLabel))
+            {
+                var sub = Txt("SubLabel", row, subLabel, quicksand, 13, new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.5f), TextAlignmentOptions.Left);
+                Rect(sub.rectTransform, V(0, 0), V(1, 0), V(0, 0), V(0, -6), V(0, 20));
+            }
+
             return slider;
         }
 
-        // ========== TOGGLE (iOS-style) ==========
-        static UnityEngine.UI.Toggle MakeToggle(string name, RectTransform parent, string label, Vector2 pos)
+        // ========== TOGGLE (iOS-style pill) ==========
+        static Toggle MakeToggle(string name, RectTransform parent, string label, Vector2 pos, bool defaultOn, out TMP_Text statusLabel)
         {
             var row = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
-            Rect(row, V(.5f,.5f), V(.5f,.5f), V(.5f,.5f), pos, V(380,50));
+            Rect(row, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), pos, V(310, 56));
 
-            // Label
-            var lbl = Txt("Label", row, label, quicksand, 16, OffWhite, TextAlignmentOptions.Left);
+            var lbl = Txt("Label", row, label, quicksand, 17, OffWhite, TextAlignmentOptions.Left);
             lbl.fontStyle = FontStyles.Bold;
-            Rect(lbl.rectTransform, V(0,.5f), V(1,.5f), V(0,.5f), Vector2.zero, V(-100,26));
+            Rect(lbl.rectTransform, V(0, 1), V(1, 1), V(0, 1), V(0, -4), V(-90, 24));
 
-            // Toggle pill background
-            var pill = Img("ToggleBg", row, MutedBlue, true);
-            Rect(pill, V(1,.5f), V(1,.5f), V(1,.5f), V(-8,0), V(68,32));
-            var toggle = pill.gameObject.AddComponent<UnityEngine.UI.Toggle>();
-            toggle.targetGraphic = pill.GetComponent<UnityEngine.UI.Image>();
-            toggle.isOn = false;
+            statusLabel = Txt("Status", row, defaultOn ? "Enabled" : "Disabled", quicksand, 13,
+                new Color(OffWhite.r, OffWhite.g, OffWhite.b, 0.55f), TextAlignmentOptions.Left);
+            Rect(statusLabel.rectTransform, V(0, 0), V(1, 0), V(0, 0), V(0, 4), V(-90, 20));
 
-            // Knob
-            var knob = Img("Knob", pill, OffWhite, true);
-            Rect(knob, V(0,.5f), V(0,.5f), V(.5f,.5f), V(16,0), V(22,22));
+            var pill = Img("ToggleBg", row, defaultOn ? Gold : MutedBlue, spPill, Image.Type.Sliced, true);
+            pill.GetComponent<Image>().pixelsPerUnitMultiplier = 1.8f;
+            Rect(pill, V(1, 0.5f), V(1, 0.5f), V(1, 0.5f), V(0, 0), V(70, 34));
+            var toggle = pill.gameObject.AddComponent<Toggle>();
+            toggle.targetGraphic = pill.GetComponent<Image>();
+            toggle.isOn = defaultOn;
 
-            // We need a graphic for the toggle's graphic field — use a hidden checkmark
+            var knob = Img("Knob", pill, OffWhite, spCircle, Image.Type.Simple, true);
+            Rect(knob, V(0, 0.5f), V(0, 0.5f), V(0.5f, 0.5f), V(defaultOn ? 52f : 18f, 0), V(24, 24));
+            AddShadow(knob, new Color(0, 0, 0, 0.25f), V(0, -2));
+
             var check = Img("Checkmark", pill, Color.clear);
-            Rect(check, V(0,0), V(1,1), V(.5f,.5f), Vector2.zero, Vector2.zero);
-            toggle.graphic = check.GetComponent<UnityEngine.UI.Image>();
+            Stretch(check, 0);
+            toggle.graphic = check.GetComponent<Image>();
 
-            // Add UIToggleSwitch for animation
             var sw = pill.gameObject.AddComponent<UIToggleSwitch>();
             var so = new SerializedObject(sw);
             so.FindProperty("knob").objectReferenceValue = knob;
-            so.FindProperty("background").objectReferenceValue = pill.GetComponent<UnityEngine.UI.Image>();
+            so.FindProperty("background").objectReferenceValue = pill.GetComponent<Image>();
+            so.FindProperty("onX").floatValue = 52f;
+            so.FindProperty("offX").floatValue = 18f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             pill.gameObject.AddComponent<UIAnimationController>();
@@ -455,91 +542,84 @@ namespace DoorQuiz.Editor
         {
             var row = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             row.SetParent(parent, false);
-            Rect(row, V(.5f,.5f), V(.5f,.5f), V(.5f,.5f), pos, V(380,96));
+            Rect(row, V(0.5f, 0.5f), V(0.5f, 0.5f), V(0.5f, 0.5f), pos, V(310, 92));
 
-            // Label
-            var lbl = Txt("Label", row, label, quicksand, 16, OffWhite, TextAlignmentOptions.Left);
+            var lbl = Txt("Label", row, label, quicksand, 17, OffWhite, TextAlignmentOptions.Left);
             lbl.fontStyle = FontStyles.Bold;
-            Rect(lbl.rectTransform, V(0,1), V(1,1), V(0,1), V(0,-2), V(-80,24));
+            Rect(lbl.rectTransform, V(0, 1), V(1, 1), V(0, 1), V(0, -2), V(0, 24));
 
-            // Dropdown background
-            var ddBg = Img("Dropdown", row, MutedBlue, true);
-            Rect(ddBg, V(0,0), V(1,0), V(.5f,0), V(0,4), V(-4,40));
+            var ddBg = Img("Dropdown", row, DkBlue, spRectFill, Image.Type.Sliced, true);
+            Rect(ddBg, V(0, 0), V(1, 0), V(0.5f, 0), V(0, 4), V(0, 46));
+            var ddOutline = Img("Outline", ddBg, BlueBorder, spRectOutline, Image.Type.Sliced);
+            Stretch(ddOutline, 0f);
+
             var dd = ddBg.gameObject.AddComponent<TMP_Dropdown>();
 
-            // Caption
-            var caption = Txt("Label", ddBg, "1920 × 1080", quicksand, 15, OffWhite, TextAlignmentOptions.Left);
-            Rect(caption.rectTransform, V(0,0), V(1,1), V(.5f,.5f), V(16,0), V(-60,0));
+            var caption = Txt("Label", ddBg, "1920 × 1080", quicksand, 16, OffWhite, TextAlignmentOptions.Left);
+            caption.fontStyle = FontStyles.Bold;
+            Rect(caption.rectTransform, V(0, 0), V(1, 1), V(0.5f, 0.5f), V(16, 0), V(-56, 0));
 
-            // Arrow
-            var arrow = Txt("Arrow", ddBg, "▼", lilita, 14, LightGold, TextAlignmentOptions.Center);
-            Rect(arrow.rectTransform, V(1,.5f), V(1,.5f), V(.5f,.5f), V(-18,0), V(24,24));
+            var arrow = Txt("Arrow", ddBg, "v", quicksand, 16, Gold, TextAlignmentOptions.Center);
+            arrow.fontStyle = FontStyles.Bold;
+            Rect(arrow.rectTransform, V(1, 0.5f), V(1, 0.5f), V(0.5f, 0.5f), V(-22, 0), V(24, 24));
 
-            // Template
-            var template = Img("Template", ddBg, DkBlue, true);
-            Rect(template, V(0,0), V(1,0), V(.5f,1), V(0,-8), V(0,172));
-            var scroll = template.gameObject.AddComponent<UnityEngine.UI.ScrollRect>();
+            var template = Img("Template", ddBg, DkBlue, spRectFill, Image.Type.Sliced, true);
+            Rect(template, V(0, 0), V(1, 0), V(0.5f, 1), V(0, -6), V(0, 172));
+            var scroll = template.gameObject.AddComponent<ScrollRect>();
 
-            var viewport = Img("Viewport", template, DkBlue, true);
+            var viewport = Img("Viewport", template, DkBlue, spRectFill, Image.Type.Sliced, true);
             Stretch(viewport, 2);
-            viewport.gameObject.AddComponent<UnityEngine.UI.Mask>().showMaskGraphic = true;
+            viewport.gameObject.AddComponent<Mask>().showMaskGraphic = true;
 
             var content = new GameObject("Content", typeof(RectTransform),
-                typeof(UnityEngine.UI.VerticalLayoutGroup),
-                typeof(UnityEngine.UI.ContentSizeFitter)).GetComponent<RectTransform>();
+                typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter)).GetComponent<RectTransform>();
             content.SetParent(viewport, false);
-            Rect(content, V(0,1), V(1,1), V(.5f,1), Vector2.zero, V(0,42));
-            var layout = content.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            Rect(content, V(0, 1), V(1, 1), V(0.5f, 1), Vector2.zero, V(0, 42));
+            var layout = content.GetComponent<VerticalLayoutGroup>();
             layout.childControlWidth = true; layout.childControlHeight = true;
             layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
             layout.spacing = 2;
-            content.GetComponent<UnityEngine.UI.ContentSizeFitter>().verticalFit =
-                UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var item = Img("Item", content, new Color(DkBlue.r, DkBlue.g, DkBlue.b, .98f), true);
-            item.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 40;
-            var itemToggle = item.gameObject.AddComponent<UnityEngine.UI.Toggle>();
-            itemToggle.targetGraphic = item.GetComponent<UnityEngine.UI.Image>();
-            var itemCheck = Img("Item Checkmark", item, Gold);
-            Rect(itemCheck, V(0,.5f), V(0,.5f), V(.5f,.5f), V(14,0), V(8,8));
-            itemToggle.graphic = itemCheck.GetComponent<UnityEngine.UI.Image>();
+            var item = Img("Item", content, new Color(DkBlue.r, DkBlue.g, DkBlue.b, 0.98f), null, Image.Type.Simple, true);
+            item.gameObject.AddComponent<LayoutElement>().preferredHeight = 40;
+            var itemToggle = item.gameObject.AddComponent<Toggle>();
+            itemToggle.targetGraphic = item.GetComponent<Image>();
+            var itemCheck = Img("Item Checkmark", item, Gold, spCircle);
+            Rect(itemCheck, V(0, 0.5f), V(0, 0.5f), V(0.5f, 0.5f), V(14, 0), V(8, 8));
+            itemToggle.graphic = itemCheck.GetComponent<Image>();
             var itemLabel = Txt("Item Label", item, "Option", quicksand, 15, OffWhite, TextAlignmentOptions.Left);
-            Rect(itemLabel.rectTransform, V(0,0), V(1,1), V(.5f,.5f), V(30,0), V(-40,0));
+            Rect(itemLabel.rectTransform, V(0, 0), V(1, 1), V(0.5f, 0.5f), V(30, 0), V(-40, 0));
 
             scroll.viewport = viewport; scroll.content = content;
             scroll.horizontal = false; scroll.vertical = true;
             dd.template = template; dd.captionText = caption;
             dd.itemText = itemLabel;
-            dd.targetGraphic = ddBg.GetComponent<UnityEngine.UI.Image>();
+            dd.targetGraphic = ddBg.GetComponent<Image>();
             ddBg.gameObject.AddComponent<UIAnimationController>();
             template.gameObject.SetActive(false);
             return dd;
         }
 
         // ========== HELPERS ==========
-        static RectTransform Img(string name, RectTransform parent, Color col, bool raycast = false)
+        static RectTransform Img(string name, RectTransform parent, Color col,
+            Sprite sprite = null, Image.Type type = Image.Type.Simple, bool raycast = false)
         {
-            var rt = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image))
-                .GetComponent<RectTransform>();
+            var rt = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
-            var img = rt.GetComponent<UnityEngine.UI.Image>();
+            var img = rt.GetComponent<Image>();
             img.color = col;
+            img.sprite = sprite;
+            img.type = type;
             img.raycastTarget = raycast;
-            return rt;
-        }
-
-        static RectTransform Img(string name, RectTransform parent, Color col, bool stretch, bool dummy)
-        {
-            var rt = Img(name, parent, col, false);
-            if (stretch) Stretch(rt, 0);
             return rt;
         }
 
         static TMP_Text Txt(string name, RectTransform parent, string text, TMP_FontAsset font,
             float size, Color col, TextAlignmentOptions align)
         {
-            var rt = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI))
-                .GetComponent<RectTransform>();
+            var rt = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             var t = rt.GetComponent<TMP_Text>();
             t.font = font; t.text = text; t.fontSize = size;
@@ -568,19 +648,19 @@ namespace DoorQuiz.Editor
         static void Stretch(RectTransform rt, float inset)
         {
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.pivot = V(.5f,.5f);
+            rt.pivot = V(0.5f, 0.5f);
             rt.offsetMin = Vector2.one * inset; rt.offsetMax = Vector2.one * -inset;
         }
 
         static void AddShadow(RectTransform target, Color col, Vector2 dist)
         {
-            var s = target.gameObject.AddComponent<UnityEngine.UI.Shadow>();
+            var s = target.gameObject.AddComponent<Shadow>();
             s.effectColor = col; s.effectDistance = dist;
         }
 
         static void AddShadow(GameObject target, Color col, Vector2 dist)
         {
-            var s = target.AddComponent<UnityEngine.UI.Shadow>();
+            var s = target.AddComponent<Shadow>();
             s.effectColor = col; s.effectDistance = dist;
         }
 
@@ -591,7 +671,7 @@ namespace DoorQuiz.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void WireButtonOnClick(UnityEngine.UI.Button button, Object target, string methodName)
+        static void WireButtonOnClick(Button button, Object target, string methodName)
         {
             var so = new SerializedObject(button);
             var onClick = so.FindProperty("m_OnClick");
@@ -600,17 +680,14 @@ namespace DoorQuiz.Editor
             var call = calls.GetArrayElementAtIndex(0);
             call.FindPropertyRelative("m_Target").objectReferenceValue = target;
             call.FindPropertyRelative("m_MethodName").stringValue = methodName;
-            call.FindPropertyRelative("m_Mode").intValue = 1; // Void
-            call.FindPropertyRelative("m_CallState").intValue = 2; // RuntimeOnly
+            call.FindPropertyRelative("m_Mode").intValue = 1;
+            call.FindPropertyRelative("m_CallState").intValue = 2;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void CleanBuildSettings()
         {
-            var scenes = new List<EditorBuildSettingsScene>
-            {
-                new EditorBuildSettingsScene(ScenePath, true)
-            };
+            var scenes = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
             foreach (var s in EditorBuildSettings.scenes)
             {
                 if (s.path != ScenePath && System.IO.File.Exists(s.path))
@@ -623,7 +700,6 @@ namespace DoorQuiz.Editor
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(sdfPath);
             if (font != null) return font;
-            // Attempt to create from TTF
             var src = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
             if (src == null) throw new System.InvalidOperationException($"Missing font: {ttfPath}");
             var prev = Selection.objects;
