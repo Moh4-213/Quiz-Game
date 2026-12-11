@@ -88,6 +88,20 @@ OptionsMenuController.InvertYChanged      += OnInvertYChanged;
 ```
 *(Note : `MasterVolume` applique déjà directement `AudioListener.volume`, et `Fullscreen` / `Resolution` appliquent déjà `Screen.fullScreenMode` et `Screen.SetResolution`.)*
 
+<!-- UI-INTEGRATION:START -->
+## Menu pause
+
+1. **Intégration dans une scène de jeu** : glisser [`Assets/UI/PauseMenu/PauseMenu.prefab`](Assets/UI/PauseMenu/PauseMenu.prefab) dans la hiérarchie de la scène. Le prefab inclut son propre `Canvas` (`sortingOrder = 100`) et ne contient pas d'`EventSystem` (un avertissement est affiché en console si la scène n'en possède pas).
+2. **Build Settings** : s'assurer que la scène du menu principal (`MainMenu` par défaut, configurable via `mainMenuSceneName`) et les scènes de jeu sont ajoutées dans *File > Build Settings* (pour que `RECOMMENCER` et `QUITTER` fonctionnent). `Assets/UI/PauseMenu/Test/PauseMenuTest.unity` est réservée aux tests et ne doit pas être ajoutée aux Build Settings.
+3. **Utilisation dans les scripts gameplay** :
+   - Vérifier `pauseMenu.IsPaused` avant de lire les entrées joueur ou la rotation caméra.
+   - S'abonner aux événements `Paused` / `Resumed` ou aux `UnityEvent`s (`OnResumeClicked`, `OnRestartConfirmed`, `OnOptionsClicked`, `OnQuitConfirmed`) dans l'Inspector.
+   - Appeler `Pause()`, `Resume()` ou `Toggle()` si besoin (Échap et Start manette sont déjà gérés via l'Input System).
+4. **Limites connues** :
+   - Le flou d'arrière-plan utilise `ScreenCapture.CaptureScreenshotIntoRenderTexture` réduit par sous-échantillonnage (`downsampleFactor`), sans shader de flou multipasse ; en cas d'échec de capture, le voile sombre `#141B2D` reste affiché seul.
+   - Les sous-libellés d'état des toggles dans `OptionsMenuController` affichent `Enabled` / `Disabled` (composant partagé avec le menu principal).
+<!-- UI-INTEGRATION:END -->
+
 ---
 
 ## 4. Notes pour la prochaine IA qui reprend le projet
