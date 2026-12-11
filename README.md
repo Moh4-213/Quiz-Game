@@ -1,113 +1,191 @@
-# Door Quiz — Main Menu & Options Menu (UI Handoff & Progression)
+<div align="center">
 
-> **Statut actuel : Menus UI terminés et validés visuellement en Play Mode (Unity 6 `6000.6.11f1`, 0 erreur console).**
-> Ce document sert de point de repère pour **l'équipe gameplay** (liaison des boutons et paramètres) et pour **toute autre IA** qui prendra la relève.
+<img src="docs/assets/banner.svg" alt="Door Quiz banner showing three arched doors, with the central door highlighted in gold" width="100%">
 
----
+# DOOR QUIZ
 
-## 1. Où nous en sommes dans la progression
+### **Three Doors. One Answer. Your Knowledge Is the Key.**
 
-### Ce qui est TERMINÉ
-- **Scène principale des menus** : [`Assets/MainMenu.unity`](Assets/MainMenu.unity) (enregistrée dans `EditorBuildSettings`).
-- **Canvas interactif complet** (`DoorQuizCanvas`, `ScaleWithScreenSize` 1920×1080, `InputSystemUIInputModule`) :
-  - **Main Menu (`MainMenuPanel`)** :
-    - Décor fidèle à la direction artistique (fond `#141B2D`, halo radial, grille de perspective, faisceau lumineux au sol, 3 portes voûtées avec la porte centrale dorée `#F2B84B`).
-    - Titre `DOOR QUIZ` (Lilita One), sous-titre `Three doors. One correct answer.` (Quicksand), séparateur doré.
-    - **4 boutons interactifs** en anglais : `PLAY`, `CONTINUE`, `OPTIONS`, `QUIT`.
-    - Animations au survol et au clic (`UIAnimationController`).
-  - **Options Menu (`OptionsPanel`)** :
-    - En-tête avec icône 3 portes + `OPTIONS` + `CUSTOMIZE YOUR EXPERIENCE`.
-    - Carte principale arrondie avec **3 panneaux voûtés** :
-      - **AUDIO** : `MASTER VOLUME`, `MUSIC VOLUME`, `SFX VOLUME` (sliders avec affichage `%`).
-      - **GAMEPLAY** (bordure dorée) : `MOUSE SENSITIVITY` (slider `%`) + `INVERT Y AXIS` (toggle animé `Enabled` / `Disabled`).
-      - **DISPLAY** : `FULLSCREEN` (toggle animé `Enabled` / `Disabled`) + `RESOLUTION` (`TMP_Dropdown`).
-    - Bouton `BACK` avec transition en fondu croisé (`CanvasGroup`) vers le Menu Principal.
-- **Sprites UI haute définition** générés dans [`Assets/UI/Sprites/`](Assets/UI/Sprites/) (arches, boutons asymétriques, pilules, cercles, halo radial, faisceau au sol).
-- **Nettoyage du projet** : les anciens scripts de test/gameplay hors périmètre (`Assets/Scripts/Gameplay/`, `Assets/Scenes/`, `SaveSystem.cs`, `Antigravity-x64.exe`) ont été supprimés.
-- **Vérification Play Mode** : captures d'écran validées (`Screenshots/main_menu.png`, `Screenshots/options_menu.png`) et **0 erreur console**.
+**A first-person 3D quiz experience where every question becomes a physical choice.**
 
-### Ce qui RESTE À FAIRE (par l'équipe Gameplay / prochaine IA)
-1. **Connecter les boutons du Main Menu** aux scènes et systèmes de jeu (`PLAY`, `CONTINUE`, `QUIT` si logique personnalisée avant de quitter).
-2. **Connecter l'état de `CONTINUE`** au système de sauvegarde de l'équipe via `MainMenuController.SetContinueInteractable(bool)`.
-3. **Brancher les systèmes Audio / Gameplay** aux événements ou propriétés statiques de `OptionsMenuController`.
-4. **Vérifier `Assets/NavMeshComponents/`** : dossier conservé par sécurité au cas où l'équipe gameplay l'utilise ; à supprimer uniquement si l'équipe confirme ne pas en avoir besoin.
-5. *(Optionnel)* Supprimer le dossier temporaire `Screenshots/` avant le rendu final.
+![Unity 6](https://img.shields.io/badge/Unity-6%20(6000.6.11f1)-141B2D?style=for-the-badge&logo=unity&logoColor=F4F1E8)
+![C Sharp](https://img.shields.io/badge/C%23-Scripting-232C49?style=for-the-badge&logo=csharp&logoColor=FFD98A)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20PC-55638F?style=for-the-badge&logo=windows&logoColor=F4F1E8)
+![Status](https://img.shields.io/badge/Status-UI%20Ready%20%C2%B7%20Gameplay%20In%20Integration-F2B84B?style=for-the-badge&labelColor=141B2D)
 
----
+[The Concept](#-the-concept) · [Features & Status](#-features--status) · [Screenshots](#-screenshots) · [Tech Stack](#-tech-stack) · [Project Structure](#-project-structure) · [Getting Started](#-getting-started) · [Team](#-the-team)
 
-## 2. Architecture des fichiers UI
+</div>
 
-| Fichier | Rôle |
-|---|---|
-| [`Assets/MainMenu.unity`](Assets/MainMenu.unity) | Scène autonome contenant la caméra, l'EventSystem et `DoorQuizCanvas`. |
-| [`Assets/Scripts/MainMenu/MainMenuController.cs`](Assets/Scripts/MainMenu/MainMenuController.cs) | Navigation `MainMenuPanel` ↔ `OptionsPanel` et exposition des `UnityEvent`s pour l'équipe. |
-| [`Assets/Scripts/MainMenu/OptionsMenuController.cs`](Assets/Scripts/MainMenu/OptionsMenuController.cs) | Gestion des contrôles Options, sauvegarde `PlayerPrefs`, et exposition d'événements/propriétés statiques. |
-| [`Assets/Scripts/MainMenu/UIAnimationController.cs`](Assets/Scripts/MainMenu/UIAnimationController.cs) | Animation fluide de mise à l'échelle au survol et au clic (`Time.unscaledDeltaTime`). |
-| [`Assets/Scripts/MainMenu/UIToggleSwitch.cs`](Assets/Scripts/MainMenu/UIToggleSwitch.cs) | Animation du bouton interrupteur (glissement du rond + transition de couleur). |
-| [`Assets/Scripts/MainMenu/Editor/DoorQuizMainMenuBuilder.cs`](Assets/Scripts/MainMenu/Editor/DoorQuizMainMenuBuilder.cs) | Script Éditeur (`Door Quiz > Rebuild Main Menu`) permettant de régénérer la scène proprement si besoin. |
-| [`Assets/Scripts/MainMenu/Editor/DoorQuizSpriteGenerator.cs`](Assets/Scripts/MainMenu/Editor/DoorQuizSpriteGenerator.cs) | Générateur de sprites PNG anti-aliasés dans `Assets/UI/Sprites/`. |
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
----
+## 🗝️ The Concept
 
-## 3. Guide d'intégration pour l'équipe Gameplay
+**Door Quiz** is a 3D first-person quiz game built with **Unity 6 and C#** as a collaborative university project.
 
-### A. Connecter `PLAY`, `CONTINUE` et `QUIT` (sans modifier le code UI)
-Dans la scène [`Assets/MainMenu.unity`](Assets/MainMenu.unity), sélectionnez le GameObject **`MainMenuController`** dans la Hiérarchie :
-- **`OnPlayClicked` (`UnityEvent`)** : cliquez sur `+` dans l'Inspector et glissez votre GameManager / SceneLoader (ex. `LoadScene("Level1")`).
-- **`OnContinueClicked` (`UnityEvent`)** : cliquez sur `+` dans l'Inspector et glissez votre fonction de chargement de sauvegarde.
-- **`OnQuitClicked` (`UnityEvent`)** : optionnel (ex. sauvegarder avant de quitter) — `MainMenuController` ferme déjà l'application automatiquement (`EditorApplication.isPlaying = false` dans l'Éditeur, `Application.Quit()` en build).
-- **`OPTIONS`** et **`BACK`** sont déjà connectés en interne.
+You enter a mysterious architectural hall. A question appears before you, and **three arched doors** stand ahead — each door represents a possible answer. Instead of clicking a traditional multiple-choice box, you walk through the space and open the door you trust.
 
-> **Alternative directe sur les boutons :** vous pouvez aussi ajouter vos listeners directement sur `PlayButton/Face`, `ContinueButton/Face`, `QuitButton/Face` (composant `Button > OnClick()`).
+> **Think before you open. Your knowledge is the key.**
 
-### B. Activer / désactiver `CONTINUE` selon l'existence d'une sauvegarde
-Depuis n'importe quel script d'initialisation de l'équipe :
-```csharp
-var menu = FindAnyObjectByType<DoorQuiz.UI.MainMenuController>();
-menu.SetContinueInteractable(mySaveSystem.HasSave());
+<div align="center">
+
+| Genre | Perspective | Mode | Target Platform |
+| :---: | :---: | :---: | :---: |
+| 3D Quiz / Puzzle | First Person | Single Player | PC / Windows |
+
+| 🟡 Correct Door | 🔵 Wrong Door |
+| :---: | :---: |
+| **Advance to the next stage** | **Receive a penalty** |
+
+</div>
+
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
+
+## ✨ Features & Status
+
+This table reflects the **actual implementation state** in the repository:
+
+| Area | Status | Notes |
+| :--- | :---: | :--- |
+| **Main Menu UI** | ✅ Completed | 4-button layout (`PLAY`, `CONTINUE`, `OPTIONS`, `QUIT`), hover/press animations, Inspector `UnityEvent` hooks |
+| **Options Menu UI** | ✅ Completed | Audio (`Master`, `Music`, `SFX`), Gameplay (`Mouse Sensitivity`, `Invert Y`), Display (`Fullscreen`, `Resolution`), `PlayerPrefs` persistence |
+| **Pause Menu UI** | ✅ Completed | Prefab with Escape / Start input, blurred captured backdrop, `REPRENDRE` / `RECOMMENCER` / `OPTIONS` / `QUITTER` + confirmation modals |
+| **3D World & Quiz Loop** | 🔧 In Integration | Handled by the gameplay team; ready to connect via [`ForYasser.md`](ForYasser.md) |
+| **Save & Progression System** | 🔧 In Integration | `MainMenuController.SetContinueInteractable(bool)` and `OnContinueClicked` exposed for team wiring |
+
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
+
+## 🎨 Visual Identity & Screenshots
+
+The UI is built around a restrained, atmospheric palette:
+`#141B2D` Dark Navy · `#232C49` Secondary Navy · `#55638F` Blue Border · `#F2B84B` Primary Gold · `#FFD98A` Light Gold · `#F4F1E8` Off-White.
+
+<table>
+  <tr>
+    <td align="center" width="50%" bgcolor="#141B2D">
+      <img src="docs/screenshots/main_menu.png" alt="Door Quiz Main Menu in Unity Game View" width="100%"><br>
+      <sub><b>Main Menu</b> — Left-aligned navigation beside the three arched doors (<code>Assets/MainMenu.unity</code>)</sub>
+    </td>
+    <td align="center" width="50%" bgcolor="#141B2D">
+      <img src="docs/screenshots/options_menu.png" alt="Door Quiz Options Menu in Unity Game View" width="100%"><br>
+      <sub><b>Options Menu</b> — Audio, Gameplay & Display arched panels with animated toggles & sliders</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" bgcolor="#141B2D">
+      <img src="docs/screenshots/pause_menu.png" alt="Door Quiz Pause Menu over blurred 3D test scene" width="100%"><br>
+      <sub><b>Pause Menu</b> — Arched overlay over blurred in-game capture (<code>Assets/UI/PauseMenu/PauseMenu.prefab</code>)</sub>
+    </td>
+    <td align="center" width="50%" bgcolor="#232C49">
+      <br><br>
+      <h3>🚪 Gameplay Previews Coming Soon</h3>
+      <p><i>In-world 3D quiz rooms, door interactions, and scoring screens will be added once gameplay integration lands.</i></p>
+      <br><br>
+    </td>
+  </tr>
+</table>
+
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
+
+## 🧰 Tech Stack
+
+Verified directly from `Packages/manifest.json` and `ProjectSettings/ProjectVersion.txt`:
+
+| Technology | Version / Role |
+| :--- | :--- |
+| **Unity Editor** | `6000.6.11f1` (Unity 6) |
+| **Language** | C# |
+| **Render Pipeline** | Universal Render Pipeline (`com.unity.render-pipelines.universal` `17.6.0`) |
+| **Input** | Unity Input System (`com.unity.inputsystem` `1.20.1`) |
+| **UI & Typography** | Unity UI (`com.unity.ugui` `2.6.0`) + TextMeshPro (`Lilita One` & `Quicksand`) |
+| **Level & Navigation** | ProBuilder (`6.1.4`), AI Navigation (`2.0.16`) & `NavMeshComponents` |
+
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
+
+## 📁 Project Structure
+
+```text
+Quiz-Game/
+├── Assets/
+│   ├── MainMenu.unity                    # Standalone Main Menu & Options scene
+│   ├── NavMeshComponents/                # Navigation mesh components for level geometry
+│   ├── Rendering/                        # URP pipeline & post-processing assets
+│   ├── Scripts/
+│   │   ├── MainMenu/                     # MainMenuController, OptionsMenuController, animations & Editor builder
+│   │   └── PauseMenu/                    # PauseMenuController & Editor builder
+│   ├── TextMesh Pro/                     # TMP shaders & resources
+│   └── UI/
+│       ├── Fonts/                        # LilitaOne-Regular & Quicksand-Regular SDF font assets
+│       ├── PauseMenu/                    # PauseMenu.prefab & Test/PauseMenuTest.unity
+│       ├── References/                   # Visual design references & HTML specs
+│       └── Sprites/                      # Anti-aliased 9-sliced UI sprites
+├── Packages/                             # Unity package manifest & lockfile
+├── ProjectSettings/                      # Unity 6 project settings
+├── docs/
+│   ├── assets/                           # Banner, SVG dividers & concept previews
+│   └── screenshots/                      # Verified Unity Game View screenshots
+├── ForYasser.md                          # French integration checklist for the team lead
+└── README.md
 ```
 
-### C. Lire ou écouter les paramètres Options dans les scènes de jeu
-`OptionsMenuController` sauvegarde automatiquement toutes les préférences via `PlayerPrefs` et expose des **propriétés statiques** et **événements statiques** utilisables depuis n'importe quelle scène :
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
 
-```csharp
-using DoorQuiz.UI;
+## 🚀 Getting Started
 
-// Lecture directe des valeurs actuelles
-float master      = OptionsMenuController.MasterVolume;     // 0..1 (défaut 0.8)
-float music       = OptionsMenuController.MusicVolume;      // 0..1 (défaut 0.6)
-float sfx         = OptionsMenuController.SfxVolume;        // 0..1 (défaut 1.0)
-float sensitivity = OptionsMenuController.MouseSensitivity; // 0..1 (défaut 0.45)
-bool  invertY     = OptionsMenuController.InvertMouseY;     // bool (défaut false)
+### Requirements
+- **Unity Hub**
+- **Unity `6000.6.11f1`** (exact version recorded in `ProjectSettings/ProjectVersion.txt`)
+- **Git**
 
-// Abonnement aux changements en temps réel
-OptionsMenuController.MusicVolumeChanged  += OnMusicVolumeChanged;
-OptionsMenuController.SfxVolumeChanged    += OnSfxVolumeChanged;
-OptionsMenuController.SensitivityChanged  += OnSensitivityChanged;
-OptionsMenuController.InvertYChanged      += OnInvertYChanged;
-```
-*(Note : `MasterVolume` applique déjà directement `AudioListener.volume`, et `Fullscreen` / `Resolution` appliquent déjà `Screen.fullScreenMode` et `Screen.SetResolution`.)*
+### Open & Run
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Moh4-213/Quiz-Game.git
+   ```
+2. Open **Unity Hub** → **Add → Add project from disk** and select the project folder.
+3. Launch with **Unity `6000.6.11f1`** and wait for asset import to finish.
+4. Open **`Assets/MainMenu.unity`** (or **`Assets/UI/PauseMenu/Test/PauseMenuTest.unity`** to test the pause overlay) and press **Play**.
 
-<!-- UI-INTEGRATION:START -->
-## Menu pause
+> **Team Lead Integration Guide:** See [`ForYasser.md`](ForYasser.md) for exact scene build settings, `UnityEvent` hooks, `OptionsMenuController` properties, and `PauseMenuController` usage.
 
-1. **Intégration dans une scène de jeu** : glisser [`Assets/UI/PauseMenu/PauseMenu.prefab`](Assets/UI/PauseMenu/PauseMenu.prefab) dans la hiérarchie de la scène. Le prefab inclut son propre `Canvas` (`sortingOrder = 100`) et ne contient pas d'`EventSystem` (un avertissement est affiché en console si la scène n'en possède pas).
-2. **Build Settings** : s'assurer que la scène du menu principal (`MainMenu` par défaut, configurable via `mainMenuSceneName`) et les scènes de jeu sont ajoutées dans *File > Build Settings* (pour que `RECOMMENCER` et `QUITTER` fonctionnent). `Assets/UI/PauseMenu/Test/PauseMenuTest.unity` est réservée aux tests et ne doit pas être ajoutée aux Build Settings.
-3. **Utilisation dans les scripts gameplay** :
-   - Vérifier `pauseMenu.IsPaused` avant de lire les entrées joueur ou la rotation caméra.
-   - S'abonner aux événements `Paused` / `Resumed` ou aux `UnityEvent`s (`OnResumeClicked`, `OnRestartConfirmed`, `OnOptionsClicked`, `OnQuitConfirmed`) dans l'Inspector.
-   - Appeler `Pause()`, `Resume()` ou `Toggle()` si besoin (Échap et Start manette sont déjà gérés via l'Input System).
-4. **Limites connues** :
-   - Le flou d'arrière-plan utilise `ScreenCapture.CaptureScreenshotIntoRenderTexture` réduit par sous-échantillonnage (`downsampleFactor`), sans shader de flou multipasse ; en cas d'échec de capture, le voile sombre `#141B2D` reste affiché seul.
-   - Les sous-libellés d'état des toggles dans `OptionsMenuController` affichent `Enabled` / `Disabled` (composant partagé avec le menu principal).
-<!-- UI-INTEGRATION:END -->
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
+
+## 🗺️ Roadmap
+
+| Milestone | Status |
+| :--- | :---: |
+| Project concept & visual direction | ✅ Done |
+| Main Menu & Options UI (`Assets/MainMenu.unity`) | ✅ Done |
+| Pause Menu prefab & test scene (`PauseMenu.prefab`) | ✅ Done |
+| 3D rooms, questions & door answer validation | 🔧 In Progress |
+| Save/progression wiring (`Continue` & `Play` hooks) | 🗺️ Next |
+| End-to-end playtesting & Windows build | 🗺️ Planned |
+
+<img src="docs/assets/door-divider.svg" alt="" width="100%">
+
+## 👥 The Team
+
+| Member | Role |
+| :--- | :--- |
+| **Yasser** | Team Lead — coordination & 3D world assembly |
+| **Amir** | Pause menu interface |
+| **Amine** | Questions & answers research |
+| **Aksel** | Script programming |
+| **Abderahim** | Resource research & asset search |
+| **Mohamed** | Main menu & options interface |
+
+## 🤝 Contributing
+
+1. Create a feature branch: `git switch -c feature/your-change`
+2. Test your changes inside Unity `6000.6.11f1` and keep `.meta` files alongside every asset.
+3. Commit cleanly and open a Pull Request targeting `main`.
 
 ---
 
-## 4. Notes pour la prochaine IA qui reprend le projet
+<div align="center">
 
-- **Version Unity** : `6000.6.11f1` (URP + Input System `1.20.1` + TextMeshPro).
-- **Ne pas réécrire les menus manuellement** si seule une retouche de layout est demandée : modifiez [`DoorQuizMainMenuBuilder.cs`](Assets/Scripts/MainMenu/Editor/DoorQuizMainMenuBuilder.cs) et exécutez **`Door Quiz > Rebuild Main Menu`** dans Unity.
-- **Ne pas toucher à `MainMenuController` / `OptionsMenuController` pour y mettre du code gameplay** : gardez la séparation stricte entre l'UI des menus et la logique de jeu de l'équipe.
-- **Polices officielles** : `LilitaOne-Regular SDF` et `Quicksand-Regular SDF` dans `Assets/UI/Fonts/`.
-- **Références visuelles originales** : conservées dans `Assets/UI/References/`.
+### **Three doors. One answer. Will you choose wisely?**
+
+*Built with curiosity, creativity, and a passion for interactive experiences.*
+
+</div>
