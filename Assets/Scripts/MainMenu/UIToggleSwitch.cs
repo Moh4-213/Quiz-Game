@@ -13,8 +13,8 @@ namespace DoorQuiz.UI
         [SerializeField] private RectTransform knob;
         [SerializeField] private Image background;
 
-        [SerializeField] private float onX  = 52f;
-        [SerializeField] private float offX = 16f;
+        [SerializeField] private float onX  = 61f;
+        [SerializeField] private float offX = 19f;
         [SerializeField] private float speed = 12f;
 
         private static readonly Color OnColor  = new Color(0.949f, 0.722f, 0.294f, 1f); // Gold #F2B84B
@@ -35,6 +35,16 @@ namespace DoorQuiz.UI
                 background.color = toggle.isOn ? OnColor : OffColor;
         }
 
+        private void Start()
+        {
+            if (toggle == null) return;
+            targetX = toggle.isOn ? onX : offX;
+            if (knob != null)
+                knob.anchoredPosition = new Vector2(targetX, knob.anchoredPosition.y);
+            if (background != null)
+                background.color = toggle.isOn ? OnColor : OffColor;
+        }
+
         private void OnValueChanged(bool isOn)
         {
             targetX = isOn ? onX : offX;
@@ -42,7 +52,8 @@ namespace DoorQuiz.UI
 
         private void Update()
         {
-            if (knob == null) return;
+            if (knob == null || toggle == null) return;
+            targetX = toggle.isOn ? onX : offX;
             Vector2 pos = knob.anchoredPosition;
             pos.x = Mathf.Lerp(pos.x, targetX, Time.unscaledDeltaTime * speed);
             knob.anchoredPosition = pos;
